@@ -17,7 +17,38 @@
   try { S.theme = localStorage.getItem('oxp-theme') || 'light'; } catch (e) { /* storage may be blocked */ }
   document.documentElement.setAttribute('data-theme', S.theme);
 
+  // ---------------- demo mode (GitHub Pages): replay a dataset captured from a real lab run ----------------
+  const DEMO = window.OXP_DEMO || null;
+  function demoApi(path, body) {
+    const [route, qs] = path.split('?'); const q = Object.fromEntries(new URLSearchParams(qs || ''));
+    const D = DEMO; const fail = (m) => { throw new Error(m); };
+    const audit = (user, action, target) => D.audit.entries.unshift({ ts: Date.now() / 1000, user, action, target, result: 'ok', ip: '203.0.113.7', detail: { demo: true } });
+    if (route === '/api/me') return { authenticated: !!D.session, username: D.session && D.session.username, role: D.session && D.session.role, site: D.summary.site, version: D.summary.version };
+    if (route === '/api/login') { const roles = { admin: 'admin', engineer: 'engineer', soc: 'soc', operator: 'viewer' }; if (!roles[body.username] || body.password !== 'Plant@2025') fail('invalid credentials (demo: admin / Plant@2025)'); D.session = { username: body.username, role: roles[body.username] }; audit(body.username, 'login', 'console'); return { ok: true, ...D.session }; }
+    if (route === '/api/logout') { D.session = null; return { ok: true }; }
+    if (!D.session) { showLogin(); fail('unauthenticated'); }
+    const open = () => D.alerts.filter((a) => a.status === 'active' || a.status === 'acknowledged');
+    if (route === '/api/summary') { const o = open(); const s = JSON.parse(JSON.stringify(D.summary)); s.now = Date.now() / 1000; s.alerts = { critical: o.filter((a) => a.severity === 'critical').length, warning: o.filter((a) => a.severity === 'warning').length, info: o.filter((a) => a.severity === 'info').length, resolved_7d: D.alerts.filter((a) => a.status === 'resolved').length }; s.recent = D.events.slice(0, 8); s.assets.rogue = D.assets.filter((a) => !a.approved).length; return s; }
+    if (route === '/api/events') return D.events.filter((e) => (!q.severity || e.severity === q.severity) && (!q.category || e.category === q.category)).slice(0, +(q.limit || 200));
+    if (route === '/api/alerts') return (q.status === 'open' ? open() : q.status ? D.alerts.filter((a) => a.status === q.status) : D.alerts).slice(0, +(q.limit || 200));
+    if (route === '/api/changes') return (q.status ? D.changes.filter((c) => c.status === q.status) : D.changes).slice(0, +(q.limit || 200));
+    if (route === '/api/process') { D._p = ((D._p || 0) + 1) % D.process.length; const snap = JSON.parse(JSON.stringify(D.process[D._p])); Object.values(snap).forEach((v) => { v.ts = Date.now() / 1000; }); return snap; }
+    if (route === '/api/audit') return { total: D.audit.entries.length, entries: D.audit.entries.slice(0, +(q.limit || 200)) };
+    const m = route.match(/^\/api\/(alerts|changes|assets)\/([^/]+)\/(ack|resolve|approve|reject|unapprove)$/);
+    if (m) {
+      const [, kind, id, action] = m; const me = D.session;
+      const need = { ack: ['admin', 'engineer', 'soc'], resolve: ['admin', 'soc'], approve: ['admin', 'engineer'], reject: ['admin', 'engineer'], unapprove: ['admin', 'engineer'] }[action];
+      if (!need.includes(me.role)) { audit(me.username, 'denied', route); fail(`role ${me.role} lacks permission for ${action}`); }
+      if (kind === 'alerts') { const a = D.alerts.find((x) => String(x.id) === id); if (!a) return { ok: false }; if (action === 'ack' && a.status === 'active') { a.status = 'acknowledged'; a.ack_by = me.username; a.ack_ts = Date.now() / 1000; } else if (action === 'resolve' && a.status !== 'resolved') { a.status = 'resolved'; a.resolved_ts = Date.now() / 1000; a.ack_by = a.ack_by || me.username; } else return { ok: false }; audit(me.username, 'alert.' + action, 'alert:' + id); return { ok: true }; }
+      if (kind === 'changes') { const c = D.changes.find((x) => String(x.id) === id); if (!c || c.status !== 'unreviewed') return { ok: false }; c.status = action === 'approve' ? 'approved' : 'rejected'; c.reviewed_by = me.username; c.reviewed_ts = Date.now() / 1000; c.ticket = (body && body.ticket) || ''; if (c.status === 'approved') { D.alerts.filter((a) => a.rule === 'OXP-006' && a.asset === c.asset && a.title.includes(c.tag) && a.status !== 'resolved').forEach((a) => { a.status = 'resolved'; a.resolved_ts = Date.now() / 1000; a.ack_by = 'system'; }); D.process.forEach((snap) => { const t = snap[c.asset] && snap[c.asset].tags[c.tag]; if (t) { t.golden = c.new_value; t.status = 'ok'; } }); } audit(me.username, 'change.' + action, `change:${id} ${c.asset}/${c.tag}`); return { ok: true }; }
+      const a = D.assets.find((x) => x.id === id); if (!a) return { ok: false }; a.approved = action === 'approve'; if (a.approved) D.alerts.filter((x) => x.rule === 'OXP-009' && x.source_ip === a.ip && x.status !== 'resolved').forEach((x) => { x.status = 'resolved'; x.resolved_ts = Date.now() / 1000; }); audit(me.username, 'asset.' + action, id); return { ok: true };
+    }
+    const key = route.replace('/api/', ''); if (D[key] !== undefined) return D[key];
+    fail('not found');
+  }
+
   async function api(path, body) {
+    if (DEMO) return demoApi(path, body);
     const opts = { headers: { 'X-Requested-With': 'XMLHttpRequest' }, credentials: 'same-origin' };
     if (body !== undefined) { opts.method = 'POST'; opts.headers['Content-Type'] = 'application/json'; opts.body = JSON.stringify(body); }
     const r = await fetch(path, opts);
@@ -273,5 +304,6 @@
     } catch (e) { if (e.message !== 'unauthenticated') { $('liveBadge').className = 'badge-live down'; $('liveBadge').lastElementChild.textContent = e.message; } }
   }
   function start() { clearInterval(S.timer); refresh(); S.timer = setInterval(() => { if (!document.hidden) refresh(); }, S.page === 'process' ? 2500 : 4000); }
+  if (DEMO) { $('loginUser').value = 'admin'; $('loginPass').value = 'Plant@2025'; $('loginNote').textContent = 'Interactive demo replaying a real lab run. Sign in as admin, engineer, soc or operator with Plant@2025.'; const f = document.querySelector('.side-footer'); if (f) f.insertAdjacentHTML('afterbegin', '<a href="hmi.html">Operator HMI demo →</a><br>'); }
   (async () => { try { const m = await api('/api/me'); if (m.authenticated) enter(m); } catch (e) { /* login shown */ } })();
 })();

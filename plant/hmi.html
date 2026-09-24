@@ -137,7 +137,7 @@ const ALARMS={
  'PLC-003':[['LALL_TRIP','Clearwell low-low interlock','trip'],['PAHH_TRIP','Network pressure high-high interlock','trip'],['PALL_ALARM','Network pressure low','alarm']]};
 const hist=[];let built={},latest={};
 function toast(msg,cls){const t=document.getElementById('toast');t.textContent=msg;t.className=cls;t.style.display='block';clearTimeout(t._h);t._h=setTimeout(()=>t.style.display='none',4500);}
-async function write(plc,tag,value){const r=await fetch('/api/write',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({plc,tag,value})});const j=await r.json();if(j.ok)toast(`${plc} ${tag} ← ${value}`,'ok');else toast(`${plc} ${tag}: ${j.error}`,'err');}
+async function write(plc,tag,value){if(window.HMI_DEMO){toast(`${plc} ${tag} ← ${value} (demo: accepted by the conduit)`,'ok');return;}const r=await fetch('/api/write',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({plc,tag,value})});const j=await r.json();if(j.ok)toast(`${plc} ${tag} ← ${value}`,'ok');else toast(`${plc} ${tag}: ${j.error}`,'err');}
 function buildControls(plc,tags){const k=document.getElementById('k-'+plc);const c=CTL[plc];let h=`<div class="row"><label>Control mode</label><button data-mode="1">AUTO</button><button data-mode="0">MANUAL</button></div>`;
  for(const [tag,label] of c.sp)h+=`<div class="row"><label>${label}</label><input data-sp="${tag}" value="${fmt(tags[tag],2)}"><button data-apply="${tag}">Apply</button></div>`;
  h+='<div class="row">'+c.btn.map(b=>`<button data-btn="${b[0]}" data-kind="${b[2]}" class="${b[3]}">${b[1]}</button>`).join('')+'</div>';k.innerHTML=h;
@@ -178,7 +178,8 @@ function drawTrend(){const c=document.getElementById('tr'),g=c.getContext('2d');
  g.strokeStyle='#243352';g.fillStyle='#94A3B8';g.font='11px monospace';g.textAlign='right';for(let y=0;y<=100;y+=25){const yy=10+H-y/100*H;g.beginPath();g.moveTo(L,yy);g.lineTo(L+W,yy);g.stroke();g.fillText(y,L-6,yy+4);}
  g.textAlign='center';for(let i=0;i<=5;i++){const x=L+W*i/5;g.fillText(i===5?'now':`-${10-i*2} min`,x,c.height-6);}
  const cols=['#0EA5E9','#F59E0B','#22C55E'],names=['LT-101 %','AT-201 ×20','PT-301 ×20'];for(let k=0;k<3;k++){g.strokeStyle=cols[k];g.lineWidth=1.8;g.beginPath();hist.forEach((p,i)=>{const x=L+(i+(600-hist.length))/600*W,y=10+H-Math.max(0,Math.min(100,p[k]))/100*H;i?g.lineTo(x,y):g.moveTo(x,y);});g.stroke();g.fillStyle=cols[k];g.fillRect(L+10+k*130,14,14,3);g.fillStyle='#E2E8F0';g.textAlign='left';g.fillText(names[k],L+28+k*130,18);}}
-async function tick(){try{const r=await fetch('/api/state');render(await r.json());}catch(e){document.getElementById('links').innerHTML='<span><i class="dot"></i>HMI backend unreachable</span>';}}
+let demoIdx=0;
+async function tick(){if(window.HMI_DEMO){const st=HMI_DEMO.states[demoIdx++%HMI_DEMO.states.length];st.ts=Date.now()/1000;render(st);return;}try{const r=await fetch('/api/state');render(await r.json());}catch(e){document.getElementById('links').innerHTML='<span><i class="dot"></i>HMI backend unreachable</span>';}}
 setInterval(tick,1000);tick();
 </script>
 </body>
