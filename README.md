@@ -23,10 +23,10 @@
 
 0xPlant is an open source security platform for ICS/OT networks. Version 2 ships two things in one repository:
 
-1. **A real ICS plant** — *0xPlant Water Works*, a water treatment plant with three soft PLCs speaking genuine Modbus/TCP, a physical process model, safety interlocks, an operator HMI and an engineering workstation tool. Any Modbus client (pymodbus, Wireshark, your own tools) can talk to it.
-2. **The 0xPlant security tool** that protects it — IEC 62443 conduits that inspect and allowlist every Modbus request into Level 1, asset discovery with device identification, a read-only process integrity monitor, alerting, change tracking with approval, an audited console with RBAC, and syslog/webhook forwarding to your SIEM.
+1. **A real ICS plant**: *0xPlant Water Works*, a water treatment plant with three soft PLCs speaking genuine Modbus/TCP, a physical process model, safety interlocks, an operator HMI and an engineering workstation tool. Any Modbus client (pymodbus, Wireshark, your own tools) can talk to it.
+2. **The 0xPlant security tool** that protects it, IEC 62443 conduits that inspect and allowlist every Modbus request into Level 1, asset discovery with device identification, a read-only process integrity monitor, alerting, change tracking with approval, an audited console with RBAC, and syslog/webhook forwarding to your SIEM.
 
-**The name:** `0x` (hexadecimal prefix — because we speak in registers and opcodes) + `Plant` (the factory floor we protect).
+**The name:** `0x` (hexadecimal prefix, because we speak in registers and opcodes) + `Plant` (the factory floor we protect).
 
 ```
  Level 3  ─────────────────────────────────────────────────────────────────────
@@ -48,7 +48,7 @@
 
 ## Screenshots
 
-| 0xPlant console — dashboard | Network topology (live conduit traffic) |
+| 0xPlant console: dashboard | Network topology (live conduit traffic) |
 |---|---|
 | ![Dashboard](docs/screenshots/console-dashboard.png) | ![Topology](docs/screenshots/console-topology.png) |
 
@@ -68,7 +68,7 @@ The console is a single page under a strict Content Security Policy with no exte
 
 ## Quick Start
 
-### Docker (recommended — real network segmentation)
+### Docker (recommended: real network segmentation)
 
 ```bash
 git clone https://github.com/SiteQ8/0xPlant.git && cd 0xPlant
@@ -79,7 +79,7 @@ docker compose up --build
 | Component | URL | Credentials |
 |-----------|-----|-------------|
 | 0xPlant console | http://localhost:8000 | `admin` / `Plant@2025` (also `engineer`, `soc`, `operator`) |
-| Operator HMI | http://localhost:8080 | — |
+| Operator HMI | http://localhost:8080 |: |
 
 Docker Compose creates three networks that mirror the Purdue model. `l1_control` (10.10.1.0/24) is `internal`, so the PLCs are reachable **only** through the sensor containers that run the conduits.
 
@@ -102,14 +102,14 @@ python -m oxplant hash-password      # paste the hash into config/oxplant.*.yaml
 
 ## The Plant
 
-*0xPlant Water Works* is a coupled process simulation. Each PLC runs a scan cycle (250 ms) over its own section of the physics, publishes process values to Modbus tables, and reads what it needs from its neighbours over Modbus — real PLC-to-PLC traffic.
+*0xPlant Water Works* is a coupled process simulation. Each PLC runs a scan cycle (250 ms) over its own section of the physics, publishes process values to Modbus tables, and reads what it needs from its neighbours over Modbus, real PLC-to-PLC traffic.
 
 | PLC | Section | Control logic | Interlocks |
 |-----|---------|---------------|------------|
 | **PLC-001** Intake | River pump P-101, intake valve MOV-101, intake tank T-101 | Level control with start/stop setpoints, turbidity monitoring | LAHH tank high-high stops the pump (latched) |
 | **PLC-002** Treatment | Transfer pump P-202, sand filter F-201, chlorine dosing pump P-201, contact tank T-201 | PI chlorine residual control, automatic filter backwash on differential pressure | AAHH chlorine high-high stops dosing (latched) |
 | **PLC-003** Distribution | Clearwell T-301, high-lift pumps P-301/P-302, network pressure PT-301 | Pressure control with lead/lag pumps against a diurnal demand curve | LALL clearwell low-low and PAHH pressure high-high stop the pumps |
-| **IoT layer** | MQTT broker (Level 2) and a fleet of vibration, bearing-temperature, ambient and gas sensors that follow the real pump states | Cleartext MQTT, as commonly found on plant floors | — |
+| **IoT layer** | MQTT broker (Level 2) and a fleet of vibration, bearing-temperature, ambient and gas sensors that follow the real pump states | Cleartext MQTT, as commonly found on plant floors |, |
 
 Simulated time runs 60× faster than real time by default (`time_scale` in `config/plant.*.yaml`), so tanks fill and the demand curve moves within minutes.
 
@@ -119,21 +119,21 @@ Every virtual PLC uses the same layout (zero-based Modbus addresses). `python -m
 
 | Table | Range | Content | Who may write (conduit policy) |
 |-------|-------|---------|--------------------------------|
-| Input registers (FC04) | 0–63 | Process values (levels, flows, chlorine, pressure, …) | nobody |
-| Holding registers | 0–9 | Status words: mode, scan counter, interlock word, alarm word, uptime, simulated clock, remote link | nobody — the PLC rejects writes here |
-| Holding registers | 100–119 | Operator setpoints | HMI and EWS |
-| Holding registers | 200–219 | Engineering configuration: interlock limits, alarm limits, controller tuning | EWS only |
-| Coils | 0–7 | Operator commands (auto/manual, start, stop, backwash) | HMI and EWS |
-| Coils | 16–23 | Engineering commands (alarm reset) | EWS only |
-| Discrete inputs | 0–15 | Running, alarm and interlock status bits | nobody |
+| Input registers (FC04) | 0-63 | Process values (levels, flows, chlorine, pressure, …) | nobody |
+| Holding registers | 0-9 | Status words: mode, scan counter, interlock word, alarm word, uptime, simulated clock, remote link | nobody, the PLC rejects writes here |
+| Holding registers | 100-119 | Operator setpoints | HMI and EWS |
+| Holding registers | 200-219 | Engineering configuration: interlock limits, alarm limits, controller tuning | EWS only |
+| Coils | 0-7 | Operator commands (auto/manual, start, stop, backwash) | HMI and EWS |
+| Coils | 16-23 | Engineering commands (alarm reset) | EWS only |
+| Discrete inputs | 0-15 | Running, alarm and interlock status bits | nobody |
 
 The PLC also enforces engineering limits itself: an out-of-range setpoint is clamped and written back, so the HMI always shows the value actually in effect. Read Device Identification (FC 43/14) returns vendor, model, firmware revision and application name.
 
 ### Operator HMI and engineering tool
 
-* **HMI** (`python -m plant hmi`) — a small SCADA node: it polls the PLCs through the conduits and keeps an ISA-18.2 style alarm manager (active/unacknowledged, acknowledged, cleared; acknowledgement and history), a 30-minute historian for the trends screen, and operator sessions with roles. Operators change setpoints and modes; supervisors also start and stop the plant sequence and reset interlocks; viewers only watch. Every write is role-checked in the HMI and then again by the PLC's access level and by the conduit; a blocked write is shown to the operator with the Modbus exception the conduit returned. Accounts live in `hmi.users` (PBKDF2 hashes); with no users configured the lab HMI is open with supervisor rights.
-* **Control system** — the PLC logic acts on the *measured* transmitter values it published on the previous scan (a spoofed or frozen sensor drives the control system exactly as on a real PLC), the treatment PLC runs a plant sequence (stopped → wait upstream → filling → running → stopping, held on loss of upstream), and interlocks latch until a supervisor reset.
-* **EWS tool** (`python -m plant ews`) — read, write and identify tags by name from the engineering workstation:
+* **HMI** (`python -m plant hmi`): a small SCADA node: it polls the PLCs through the conduits and keeps an ISA-18.2 style alarm manager (active/unacknowledged, acknowledged, cleared; acknowledgement and history), a 30-minute historian for the trends screen, and operator sessions with roles. Operators change setpoints and modes; supervisors also start and stop the plant sequence and reset interlocks; viewers only watch. Every write is role-checked in the HMI and then again by the PLC's access level and by the conduit; a blocked write is shown to the operator with the Modbus exception the conduit returned. Accounts live in `hmi.users` (PBKDF2 hashes); with no users configured the lab HMI is open with supervisor rights.
+* **Control system**: the PLC logic acts on the *measured* transmitter values it published on the previous scan (a spoofed or frozen sensor drives the control system exactly as on a real PLC), the treatment PLC runs a plant sequence (stopped → wait upstream → filling → running → stopping, held on loss of upstream), and interlocks latch until a supervisor reset.
+* **EWS tool** (`python -m plant ews`): read, write and identify tags by name from the engineering workstation:
 
 ```bash
 python -m plant -c config/plant.local.yaml ews --plc PLC-002 identify
@@ -150,12 +150,12 @@ python -m plant -c config/plant.local.yaml ews --plc PLC-002 write AAHH_LIMIT=3.
 
 A conduit is a transparent Modbus/TCP gateway placed between the supervisory network and a PLC. Every frame is decoded and evaluated against the policy for its **source address** before it is forwarded:
 
-* **Default deny** — hosts that are not in the policy get a Modbus exception and a critical alert (OXP-003).
-* **Function-code allowlists** — `read`, `write`, `identification`, or explicit function codes per source.
-* **Write-range protection** — the HMI may write setpoints (`holding 100-119`, `coils 0-7`) but not the engineering region; a write outside the ranges is refused with *Illegal Data Address* (OXP-002).
-* **Rate limiting** — per-source request budgets; excess requests are answered with *Device Busy* (OXP-004).
-* **Protocol validation** — frames that do not decode as Modbus/TCP drop the connection (OXP-011).
-* **Availability** — an unreachable PLC is reported (OXP-016) and the client receives *Gateway Target Failed*.
+* **Default deny**: hosts that are not in the policy get a Modbus exception and a critical alert (OXP-003).
+* **Function-code allowlists**: `read`, `write`, `identification`, or explicit function codes per source.
+* **Write-range protection**: the HMI may write setpoints (`holding 100-119`, `coils 0-7`) but not the engineering region; a write outside the ranges is refused with *Illegal Data Address* (OXP-002).
+* **Rate limiting**: per-source request budgets; excess requests are answered with *Device Busy* (OXP-004).
+* **Protocol validation**: frames that do not decode as Modbus/TCP drop the connection (OXP-011).
+* **Availability**: an unreachable PLC is reported (OXP-016) and the client receives *Gateway Target Failed*.
 * Every conversation is profiled (source, function codes, request and block counts) and shown on the console's Topology and Protocols pages.
 
 ```yaml
@@ -181,20 +181,20 @@ Sensors scan their Level 1 segment and the console scans Level 2/3 for ICS servi
 Read-only polling of every PLC through its conduit:
 
 * **Safe envelopes** for process values (chlorine residual, tank levels, network pressure …) with debouncing (OXP-005).
-* **Golden configuration** for engineering registers — any drift creates a *change record* awaiting review (OXP-006). Approving the change makes the new value golden and resolves the alert.
+* **Golden configuration** for engineering registers: any drift creates a *change record* awaiting review (OXP-006). Approving the change makes the new value golden and resolves the alert.
 * **Setpoint changes** are logged for change tracking (OXP-013).
 * **Interlock trips** reported by the PLC (OXP-012).
-* **Device identity** snapshots — a changed vendor, model, firmware or application name is critical (OXP-008).
+* **Device identity** snapshots: a changed vendor, model, firmware or application name is critical (OXP-008).
 
 ### Console (`oxplant console`)
 
 * Dashboard, Inventory, Topology, Protocols, Purdue Zones, Process Integrity, Events, Change Tracking, Alerts, Conduit Policy, Sensors, Audit Log, Settings.
 * **Authentication** with PBKDF2 password hashes, HttpOnly/SameSite session cookies, account lockout after 5 failures (OXP-014), CSRF protection, strict Content Security Policy, optional TLS (`console.tls`).
-* **RBAC** — `admin` (everything), `engineer` (approve changes and assets), `soc` (acknowledge and resolve alerts), `viewer` (read-only).
+* **RBAC**: `admin` (everything), `engineer` (approve changes and assets), `soc` (acknowledge and resolve alerts), `viewer` (read-only).
 * **Audit log** of logins, lockouts, denied actions, alert handling and change approvals.
-* **Alert correlation** — repeated events update one alert instead of flooding the queue; alerts auto-resolve when the condition clears.
-* **Outputs** — CEF over UDP syslog and JSON webhooks for events at or above a severity threshold.
-* **REST API** — everything the UI shows is available as JSON under `/api/` (session cookie), and sensors report through `/api/ingest` with a bearer token.
+* **Alert correlation**: repeated events update one alert instead of flooding the queue; alerts auto-resolve when the condition clears.
+* **Outputs**: CEF over UDP syslog and JSON webhooks for events at or above a severity threshold.
+* **REST API**: everything the UI shows is available as JSON under `/api/` (session cookie), and sensors report through `/api/ingest` with a bearer token.
 
 ### Command line
 
@@ -263,12 +263,12 @@ Sample campaign: [sample-20260924T183441Z.md](research/results/sample-20260924T1
 
 All of these run against your own lab and are exercised by the test-suite.
 
-1. **Engineering change with approval** — from the EWS run `ews --plc PLC-002 write AAHH_LIMIT=3.5`. The console shows an OXP-006 alert and an *unreviewed* change record. Approve it with a CAB ticket: the value becomes golden and the alert resolves.
-2. **Write-range protection** — on the HMI the engineering limits are not editable; the HMI backend refuses them, and even a direct Modbus write from the HMI address to holding register 200 is answered by the conduit with *Illegal Data Address* (OXP-002).
-3. **Unlisted host** — connect any Modbus client from an address that is not in the policy (locally: bind to `127.0.3.77`): every request is refused and OXP-003 is raised once per source.
-4. **Process envelope** — lower the chlorine setpoint on the HMI until the residual falls below 0.3 mg/L: OXP-005 after three consecutive polls, auto-resolved when it recovers.
-5. **Availability** — stop a PLC container: the conduit reports OXP-016, the integrity monitor OXP-007; both resolve when it returns.
-6. **Console hardening** — five wrong passwords lock the account and raise OXP-014; a viewer cannot acknowledge alerts; POSTs without the `X-Requested-With` header are refused.
+1. **Engineering change with approval**: from the EWS run `ews --plc PLC-002 write AAHH_LIMIT=3.5`. The console shows an OXP-006 alert and an *unreviewed* change record. Approve it with a CAB ticket: the value becomes golden and the alert resolves.
+2. **Write-range protection**: on the HMI the engineering limits are not editable; the HMI backend refuses them, and even a direct Modbus write from the HMI address to holding register 200 is answered by the conduit with *Illegal Data Address* (OXP-002).
+3. **Unlisted host**: connect any Modbus client from an address that is not in the policy (locally: bind to `127.0.3.77`): every request is refused and OXP-003 is raised once per source.
+4. **Process envelope**: lower the chlorine setpoint on the HMI until the residual falls below 0.3 mg/L: OXP-005 after three consecutive polls, auto-resolved when it recovers.
+5. **Availability**: stop a PLC container: the conduit reports OXP-016, the integrity monitor OXP-007; both resolve when it returns.
+6. **Console hardening**: five wrong passwords lock the account and raise OXP-014; a viewer cannot acknowledge alerts; POSTs without the `X-Requested-With` header are refused.
 
 ---
 
@@ -315,11 +315,11 @@ pytest
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
+MIT, see [LICENSE](LICENSE).
 
 ---
 
 <div align="center">
-  <sub>0xPlant — ICS/OT/IoT Security</sub><br>
-  <sub><a href="https://github.com/SiteQ8">@SiteQ8</a> — Ali AlEnezi</sub>
+  <sub>0xPlant, ICS/OT/IoT Security</sub><br>
+  <sub><a href="https://github.com/SiteQ8">@SiteQ8</a>, Ali AlEnezi</sub>
 </div>
