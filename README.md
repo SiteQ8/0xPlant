@@ -62,6 +62,10 @@
 
 **Try it now:** the [live demo](https://siteq8.github.io/0xPlant) runs the real console code in your browser with the findings captured from an actual lab run, and the plant itself runs in your browser too: a port of the PLC programs and physics (`plant/plantsim.js`, parity-tested against the Python PLCs) feeds the process page and the dashboard through a browser port of the integrity monitor. Sign in as `admin`, `engineer`, `soc` or `operator` with `Plant@2025`, open *Process Integrity* and inject a fault from the research controls: a frozen transmitter, a failed pump, a spoofed pressure, a blackout, a tampered limit. The [operator HMI demo](https://siteq8.github.io/0xPlant/hmi.html) (`operator / Operator@2025`, `supervisor / Supervisor@2025`) runs the same control system with alarms, trends, the plant sequence and its own fault bar. Rebuild both from your own lab run with `python scripts/build_site.py`.
 
+### Demo data
+
+The assets, events and alerts in the live demo and in the screenshots are hardcoded samples captured from a lab run, and the process values come from a simulated plant running in your browser. They only show how the tool works, and every brand, domain and organisation in them is fictional.
+
 The console is a single page under a strict Content Security Policy with no external JavaScript: a widget dashboard (plant overview, security posture score, event rate, alert timeline, zone health, invariants, sensor health, function-code heatmap), canvas charts, an SVG topology map with animated flows, detail drawers on every row, sortable and filterable tables (`/` focuses the filter), dark mode, and toasts for new critical alerts. The HMI has an overview with an animated P&ID and gauges, an alarm summary with acknowledgement and history, a trends screen backed by the historian, and a plant control screen for the sequence, interlocks and control loops.
 
 ---

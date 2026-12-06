@@ -117,6 +117,13 @@ def tag_defs() -> dict:
     return {p.name: TagMap(list(PROGRAMS[p.program].tags) + status_tags()).describe() for p in cfg.hmi.plcs}
 
 
+DEMO_NOTE = ('    <p class="demo-note" style="margin:0 0 16px;padding:9px 14px;border:1px solid var(--border);border-left:3px solid var(--green);'
+             'background:var(--white);border-radius:10px;font-size:.8rem;line-height:1.5;color:var(--text2)"><strong>Demo data:</strong> '
+             'the assets, events and alerts shown here are hardcoded samples captured from a lab run, and the process values come from a '
+             'simulated plant running in your browser. They only show how the tool works, and every brand, domain and organisation in them '
+             'is fictional.</p>\n')
+
+
 def assemble(data: dict, hmi: dict) -> None:
     os.makedirs(DOCS, exist_ok=True)
     with open(os.path.join(DOCS, "demo-data.js"), "w", encoding="utf-8") as fh:
@@ -131,6 +138,7 @@ def assemble(data: dict, hmi: dict) -> None:
     html = open(os.path.join(ROOT, "oxplant", "ui.html"), encoding="utf-8").read()
     html = html.replace('<script src="/app.js"></script>', '<script src="demo-data.js"></script>\n<script src="plantsim.js"></script>\n<script src="app-live.js"></script>\n<script src="app.js"></script>')
     html = html.replace("<title>0xPlant — ICS/OT Security Console</title>", "<title>0xPlant — ICS/OT Security Console (live demo)</title>")
+    html = html.replace('  <div class="content">\n', '  <div class="content">\n' + DEMO_NOTE, 1)
     open(os.path.join(DOCS, "index.html"), "w", encoding="utf-8").write(html)
     hmi_html = open(os.path.join(ROOT, "plant", "hmi.html"), encoding="utf-8").read()
     hmi_html = hmi_html.replace("<script>\nconst fmt=", '<script src="plantsim.js"></script>\n<script src="hmi-demo-data.js"></script>\n<script src="hmi-demo.js"></script>\n<script>\nconst fmt=')
