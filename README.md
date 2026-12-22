@@ -184,26 +184,28 @@ python -m oxplant -c config/oxplant.docker.yaml sensor --name SENSOR-001
 
 | Rule | Title | Severity | Reference |
 |---|---|---|---|
-| OXP-001 | Unauthorized protocol function | critical | IEC 62443-3-3 SR 5.2, ATT&CK ICS T0855 |
-| OXP-002 | Write outside permitted range | critical | IEC 62443-3-3 SR 3.8, ATT&CK ICS T0836 |
-| OXP-003 | Unknown source on conduit | critical | IEC 62443-3-3 SR 1.2, NIST SP 800-82 |
+| OXP-001 | Unauthorized protocol function | critical | IEC 62443-3-3 SR 5.2, ATT&CK ICS T1692.001 |
+| OXP-002 | Write outside permitted range | critical | IEC 62443-3-3 SR 2.1, ATT&CK ICS T0836 |
+| OXP-003 | Unknown source on conduit | critical | IEC 62443-3-3 SR 1.2, NIST SP 800-82 section 6.2.1 |
 | OXP-004 | Request rate anomaly | warning | ATT&CK ICS T0814 |
 | OXP-005 | Process value outside safe envelope | critical | IEC 61511 |
-| OXP-006 | Configuration drift from golden baseline | warning | IEC 62443-2-1, NERC CIP-010 |
+| OXP-006 | Configuration drift from golden baseline | warning | IEC 62443-2-1:2024 CM 1.3, NERC CIP-010 R2 |
 | OXP-007 | Asset offline | warning | IEC 62443-3-3 SR 7.1 |
-| OXP-008 | Device identity changed | critical | NERC CIP-010, ATT&CK ICS T0857 |
-| OXP-009 | Rogue device discovered | critical | IEC 62443-2-1, NIST SP 800-82 |
+| OXP-008 | Device identity changed | critical | NERC CIP-010 R1, ATT&CK ICS T1693.001 |
+| OXP-009 | Rogue device discovered | critical | IEC 62443-2-1:2024 CM 1.1, NIST SP 800-82 section 6.1.1 |
 | OXP-010 | Insecure service exposed | warning | IEC 62443-3-3 SR 4.1 |
-| OXP-011 | Malformed protocol frame | warning | ATT&CK ICS T0868 |
+| OXP-011 | Malformed protocol frame | warning | ATT&CK ICS T0814 |
 | OXP-012 | Safety interlock tripped | critical | IEC 61511 |
-| OXP-013 | Operator setpoint change | info | IEC 62443-2-1 |
+| OXP-013 | Operator setpoint change | info | IEC 62443-2-1:2024 CM 1.4 |
 | OXP-014 | Console authentication failure | warning | IEC 62443-3-3 SR 1.11 |
-| OXP-015 | New conversation observed | info | NIST SP 800-82 |
+| OXP-015 | New conversation observed | info | NIST SP 800-82 section 6.3.1 |
 | OXP-016 | Upstream device unreachable | warning | IEC 62443-3-3 SR 7.1 |
-| OXP-017 | Behavioural anomaly on conduit | warning | NIST SP 800-82, ATT&CK ICS T0846 |
-| OXP-018 | Process invariant violated | critical | IEC 61511, ATT&CK ICS T0832/T0856 |
+| OXP-017 | Behavioural anomaly on conduit | warning | NIST SP 800-82 section 6.3.1, ATT&CK ICS T0861 |
+| OXP-018 | Process invariant violated | critical | IEC 61511, ATT&CK ICS T0832 and T1692.002 |
 | OXP-019 | Unexpected MQTT publisher or topic | warning | IEC 62443-3-3 SR 1.2 |
 | OXP-020 | IoT telemetry anomaly | warning | IEC 62443-3-3 SR 3.5 |
+
+The technique numbers are those of ATT&CK for ICS version 20, and the sections those of NIST SP 800-82 Rev. 3.
 
 ## Exercises
 
@@ -270,7 +272,7 @@ Some tests need Node (the browser plant) or `pymodbus` (interoperability), and a
 
 0xPlant is by [Ali AlEnezi](https://3li.info), a senior security architect in Kuwait who leads security architecture at one of the largest financial institutions in the country and chairs cybersecurity risk committees in the financial sector in Kuwait and the Arabian Gulf.
 
-Its information is used to update his textbook, [Cybersecurity in the Gulf](https://cyberingulf.3li.info/). Whenever a detection rule changes, the cases are run again on the lab, and the book takes its detection times from a report that carries its date. It adds:
+Its information is used to update his textbook, [Cybersecurity in the Gulf](https://cyberingulf.3li.info/). Detection times are measured in the lab again whenever a rule changes, so a figure that goes into the book always carries its date. It adds:
 
 - The changed chemical dose from the case study, carried out on a running plant so the reader sees when it is caught (chapter 14, Critical Infrastructure and Operational Technology)
 - A written policy for the conduit in front of each controller: who may read, who may write and to which registers (chapter 14, Critical Infrastructure and Operational Technology)
@@ -286,15 +288,15 @@ The [About page](https://0xplant.3li.info/about/en/) shows where each of these l
 
 <a href="https://gulfcyber.3li.info/"><img src="docs/about/books-ar.webp" width="360" align="left" alt="الكتابان واقفان جنبا إلى جنب، المرجع العربي في الأمام والكتاب الإنجليزي خلفه"></a>
 
-محطة مياه افتراضية بوحدات تحكمها وشاشة مشغلها، ومعها أداة تفصل شبكتها وتراقب قيمها، يتدرب عليها من يحمي الأنظمة الصناعية.
+محطة مياه افتراضية بوحدات تحكمها وشاشة مشغلها، تحرسها أداة تفصل شبكتها وتراقب قيمها، ويتدرب عليها من يحمي الأنظمة الصناعية.
 
 أعدها [علي العنزي](https://3li.info)، وهو مهندس وقيادي في أمن المعلومات يقود هندسة الأمن في إحدى كبرى المؤسسات المالية في الكويت، ويرأس لجانا لمخاطر الأمن السيبراني في القطاع المالي في الكويت والخليج العربي.
 
 تستخدم معلومات الأداة في تحديث كتابه [«المرجع الخليجي الشامل في الأمن السيبراني»](https://gulfcyber.3li.info/).
 
-كلما تغيرت قاعدة من قواعد الكشف أعيد تشغيل الحالات على المختبر، فيأخذ الكتاب أزمنة الكشف من تقرير يحمل تاريخه.
+تقاس أزمنة الكشف في المختبر من جديد كلما تغيرت قاعدة من قواعده، فلا يدخل الكتاب منها إلا رقم مؤرخ.
 
-- تمرين تغيير الجرعة الكيميائية، يجريه القارئ على محطة تعمل أمامه ويرى متى تكشفه الأداة (الفصل 12، أمن الأنظمة الصناعية وإنترنت الأشياء)
+- تمرين تغيير جرعة المادة الكيميائية، يجريه القارئ على محطة تعمل أمامه فيرى متى تكشفه الأداة (الفصل 12، أمن الأنظمة الصناعية وإنترنت الأشياء)
 - سياسة مكتوبة للقناة التي تسبق كل وحدة تحكم، تحدد من يقرأ ومن يكتب وفي أي سجلات (الفصل 12، أمن الأنظمة الصناعية وإنترنت الأشياء)
 - أزمنة كشف مقيسة لثلاث عشرة حالة، من جزء من الثانية لطلب مرفوض إلى 35 ثانية لجهاز مجهول في شبكة التحكم (الفصل 14، مراقبة الأمن والعمليات الأمنية)
 

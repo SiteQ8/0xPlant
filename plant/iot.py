@@ -78,7 +78,7 @@ class IoTFleet:
             return {"temperature_c": round(s[sid], 2), "running": run}
         if kind == "ambient":
             return {"temperature_c": round(28 + 6 * math.sin(t / 3600) + self.rng.gauss(0, 0.1), 2), "humidity_pct": round(45 + 10 * math.cos(t / 5000), 1)}
-        return {"cl2_ppm": round(max(0.0, 0.2 + self.rng.gauss(0, 0.03)), 3), "alarm": False}
+        return {"cl2_ppm": round(max(0.0, 0.02 + self.rng.gauss(0, 0.005)), 3), "alarm": False}
 
     async def run(self) -> None:
         poller = asyncio.create_task(self._poll_plcs())
