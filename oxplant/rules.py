@@ -1,4 +1,4 @@
-"""Detection rule catalog. Every alert and security event references one of these."""
+"""Detection rule catalogue. Every alert and security event references one of these."""
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -18,7 +18,7 @@ class Rule:
 
 
 RULES: Dict[str, Rule] = {r.id: r for r in [
-    Rule("OXP-001", "Unauthorized protocol function", CRITICAL, "SECURITY",
+    Rule("OXP-001", "Unauthorised protocol function", CRITICAL, "SECURITY",
          "A source used a Modbus function code it is not permitted to use on this conduit.",
          "IEC 62443-3-3 SR 5.2, MITRE ATT&CK for ICS T1692.001"),
     Rule("OXP-002", "Write outside permitted range", CRITICAL, "SECURITY",

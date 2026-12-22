@@ -12,6 +12,7 @@ html[lang='ar'] body { line-height: 1.9; }
 html[lang='ar'] [data-l='en'], html[lang='en'] [data-l='ar'] { display: none !important; }
 h1, h2, h3, p, figure, ul, pre { margin: 0; }
 h1, h2, h3 { font-weight: 600; line-height: 1.3; text-wrap: balance; }
+p, li, td, figcaption { text-wrap: pretty; }   /* no word left alone on the last line */
 html[lang='ar'] :is(h1, h2, h3) { line-height: 1.5; }
 h2 { font-size: clamp(1.5rem, 1.1rem + 1.5vw, 2.125rem); }
 h3 { font-size: 1.0625rem; }
@@ -89,8 +90,8 @@ html[lang='ar'] .intro h1 { font-size: clamp(2.125rem, 1.3rem + 2.8vw, 3.5rem); 
 .meter.out .now { background: var(--amber); }
 
 .faults { margin-top: 32px; padding-top: 22px; border-top: 1px solid var(--deep-line); }
-.choices { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
-.choices button { min-height: 46px; padding: 6px 18px; border: 1px solid #5c9280; border-radius: 6px; background: none; color: #fff; font: inherit; font-size: .9375rem; line-height: 1.5; text-align: start; cursor: pointer; }
+.choices { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.choices button { min-height: 46px; padding: 6px 13px; border: 1px solid #5c9280; border-radius: 6px; background: none; color: #fff; font: inherit; font-size: .9375rem; line-height: 1.5; text-align: start; cursor: pointer; }
 .choices button:hover { background: var(--deep-2); border-color: #cfe3da; }
 .choices button[aria-pressed='true'] { background: var(--amber); border-color: var(--amber); color: #2a1c00; }
 .choices .back { border-color: transparent; color: var(--deep-soft); text-decoration: underline; text-underline-offset: .28em; }
@@ -136,6 +137,7 @@ tbody th { font-weight: 600; }
 .tries { margin-top: 24px; }
 .tries th, .tries td { width: 50%; }
 .tries tbody th { font-weight: 600; }
+.nb { white-space: nowrap; }
 .two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; margin-top: 24px; }
 .two h3 { margin-bottom: 12px; }
 .two p { margin-top: 14px; }
@@ -174,7 +176,7 @@ tbody th { font-weight: 600; }
   .answers thead, .tries thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .answers tbody th { padding: 22px 0 6px; border: 0; font-size: 1.125rem; }
   .answers td { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 16px; padding: 9px 0; }
-  .answers .ask { display: block; }
+  .answers .ask { display: block; grid-row: 1 / span 2; }
   .answers td b { max-width: 170px; text-align: end; }
   .answers td code { grid-column: 2; text-align: end; }
   .tries tbody th { padding: 18px 0 2px; border: 0; }

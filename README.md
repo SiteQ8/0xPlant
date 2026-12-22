@@ -184,7 +184,7 @@ python -m oxplant -c config/oxplant.docker.yaml sensor --name SENSOR-001
 
 | Rule | Title | Severity | Reference |
 |---|---|---|---|
-| OXP-001 | Unauthorized protocol function | critical | IEC 62443-3-3 SR 5.2, ATT&CK ICS T1692.001 |
+| OXP-001 | Unauthorised protocol function | critical | IEC 62443-3-3 SR 5.2, ATT&CK ICS T1692.001 |
 | OXP-002 | Write outside permitted range | critical | IEC 62443-3-3 SR 2.1, ATT&CK ICS T0836 |
 | OXP-003 | Unknown source on conduit | critical | IEC 62443-3-3 SR 1.2, NIST SP 800-82 section 6.2.1 |
 | OXP-004 | Request rate anomaly | warning | ATT&CK ICS T0814 |

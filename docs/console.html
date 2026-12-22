@@ -78,7 +78,7 @@ table { width: 100%; border-collapse: collapse; font-size: .875rem; font-variant
 th { padding: 8px 10px; text-align: left; font-size: .8125rem; font-weight: 600; color: var(--text2); border-bottom: 1px solid var(--border2); white-space: nowrap; } th[data-col] { cursor: pointer; user-select: none; } th[data-col]:hover { color: var(--text); }
 th.sorted::after { content: ""; display: inline-block; margin-left: 6px; border: 4px solid transparent; border-top-color: currentColor; vertical-align: -2px; } th.sorted.asc::after { border-top-color: transparent; border-bottom-color: currentColor; vertical-align: 2px; }
 td { padding: 9px 10px; border-bottom: 1px solid var(--border); vertical-align: top; } tr:last-child td { border-bottom: 0; } tbody tr.click { cursor: pointer; } tbody tr.click:hover { background: var(--green-bg); }
-.mono { font-family: var(--mono); font-size: .8125rem; } td .mono:not(.muted), td:has(> button.act) { white-space: nowrap; } td:has(> button.act) .act:last-child { margin-right: 0; } .muted { color: var(--text3); }
+.mono { font-family: var(--mono); font-size: .8125rem; } td .mono:not(.muted), td .id, td:has(> button.act) { white-space: nowrap; } td .says { display: block; min-width: 220px; } td:has(> button.act) .act:last-child { margin-right: 0; } .muted { color: var(--text3); }
 .badge { display: inline-block; padding: 1px 8px; border: 1px solid; border-radius: 4px; font-size: .75rem; font-weight: 600; white-space: nowrap; } .badge::first-letter { text-transform: uppercase; }
 .b-green { background: var(--green-bg); color: var(--green2); border-color: var(--green-border); } .b-red { background: var(--red-bg); color: var(--red); border-color: var(--red-border); } .b-amber { background: var(--amber-bg); color: var(--amber); border-color: var(--amber-border); } .b-blue { background: var(--blue-bg); color: var(--blue); border-color: var(--blue-border); } .b-grey { background: transparent; color: var(--text2); border-color: var(--border2); }
 .ev-item { display: grid; grid-template-columns: 8px 1fr; gap: 12px; padding: 10px 6px; border-bottom: 1px solid var(--border); cursor: pointer; } .ev-item:hover { background: var(--green-bg); } .ev-item:last-child { border-bottom: 0; }
@@ -110,10 +110,10 @@ pre { margin: 6px 0 14px; padding: 12px; background: var(--bg); border: 1px soli
 canvas.chart { display: block; width: 100%; height: 180px; }
 /* dashboard */
 .plant { display: grid; grid-template-columns: repeat(3, 1fr); max-width: 1240px; margin: 0 auto 12px; } .plant svg { display: block; width: 100%; height: auto; cursor: pointer; } .plant text { font-family: var(--sans); }
-table.plain td { padding: 7px 4px; }
+table.plain td { padding: 7px 4px; } .grid2.top { align-items: start; }
 .zones-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: var(--gap); margin-bottom: var(--gap); }
 .zone-tile { padding: 14px 16px; background: var(--white); border: 1px solid var(--border); border-radius: var(--radius); } .zt-name { display: flex; align-items: center; gap: 8px; font-weight: 600; } .zt-name i { width: 12px; height: 12px; border-radius: 3px; } .zt-row { display: flex; align-items: center; justify-content: space-between; margin-top: 6px; color: var(--text2); } .zt-cond { margin-top: 8px; }
-table.heat th { text-align: center; } table.heat th:first-child { text-align: left; } table.heat td.cell { text-align: center; border-left: 1px solid var(--border); }
+table.heat th { text-align: center; white-space: normal; } table.heat th:first-child { text-align: left; } table.heat td.cell { text-align: center; border-left: 1px solid var(--border); }
 .card.research { background: var(--green-bg); border-color: var(--green-border); } .card.research .filters { gap: 6px; }
 .kv { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px 20px; } .kv b { display: block; font-size: .8125rem; font-weight: 400; color: var(--text2); }
 .demo-note { margin-bottom: var(--gap); padding: 10px 16px; background: var(--white); border: 1px solid var(--border); border-radius: var(--radius); color: var(--text2); } .demo-note strong { color: var(--text); }
@@ -123,7 +123,14 @@ table.heat th { text-align: center; } table.heat th:first-child { text-align: le
   .app.on { display: block; } .side { position: static; flex-direction: row; align-items: center; width: auto; padding: 0 8px; overflow-x: auto; } .side-brand { padding: 10px 8px; } .side-brand small, .side-section, .side-footer { display: none; } .side-item { flex: none; margin: 0; min-height: 44px; }
   .main-wrap { margin-left: 0; } .topbar { padding: 0 16px; } .search { display: none; } .content { padding: 16px; } .plant { grid-template-columns: 1fr; }
 }
-@media (max-width: 560px) { .badge-live span, .metric canvas.spark { display: none; } .drawer-body dl { grid-template-columns: 1fr; gap: 2px; } .drawer-body dd { margin-bottom: 8px; } }
+/* on a phone a row of a table becomes a block, each value under its own label */
+@media (max-width: 700px) {
+  .list, .list tbody { display: block; } .list thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .list tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-flow: dense; gap: 8px 16px; padding: 14px 0; border-bottom: 1px solid var(--border); } .list tr:last-child { border-bottom: 0; }
+  .list td, .list td .mono:not(.muted) { white-space: normal; overflow-wrap: anywhere; } .list td { padding: 0; border: 0; } .list td.none { display: none; }
+  .list td::before { content: attr(data-l); display: block; font-size: .75rem; color: var(--text2); } .list td[data-l=""] { align-self: end; } .list td:has(.says, > button.act) { grid-column: 1 / -1; }
+}
+@media (max-width: 560px) { .badge-live span, .metric canvas.spark { display: none; } .plcs, .plcs tbody { display: block; } .plcs tr { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; padding: 10px 0; border-bottom: 1px solid var(--border); } .plcs tr:last-child { border-bottom: 0; } table.plcs td { padding: 0; border: 0; } .plcs td:nth-child(2) { flex: 1 1 60%; } .plcs td:last-child { margin-left: auto; } .drawer-body dl { grid-template-columns: 1fr; gap: 2px; } .drawer-body dd { margin-bottom: 8px; } }
 </style>
 <link rel="stylesheet" href="fonts.css">
 </head>
@@ -136,7 +143,7 @@ table.heat th { text-align: center; } table.heat th:first-child { text-align: le
     <label for="loginPass">Password</label><input id="loginPass" type="password" autocomplete="current-password">
     <button class="btn" id="loginBtn">Sign in</button>
     <p class="err" id="loginErr" role="alert"></p>
-    <p class="note" id="loginNote">Five wrong passwords lock the account, and every sign in is recorded.</p>
+    <p class="note" id="loginNote">Five wrong passwords lock the account, and every sign-in is recorded.</p>
   </div>
 </div>
 <div class="app" id="appShell">
