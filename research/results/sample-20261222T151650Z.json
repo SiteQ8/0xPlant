@@ -1,0 +1,255 @@
+{
+  "generated": "2026-12-22T15:16:50Z",
+  "runs": 3,
+  "learning_s": 45.0,
+  "false_alerts_quiet_period": [],
+  "scenarios": [
+    {
+      "scenario": "config-drift",
+      "title": "Engineering change to an interlock limit (EWS)",
+      "rule": "OXP-006",
+      "category": "integrity",
+      "runs": 3,
+      "detected": 3,
+      "detection_rate": 1.0,
+      "latency_mean_s": 0.986,
+      "latency_median_s": 1.085,
+      "latency_max_s": 1.089,
+      "timeout_s": 30.0,
+      "notes": "Legitimate but unreviewed change: golden configuration drift",
+      "raw": [
+        1.0853242874145508,
+        0.7850825786590576,
+        1.0885961055755615
+      ]
+    },
+    {
+      "scenario": "setpoint-change",
+      "title": "Operator setpoint change (HMI)",
+      "rule": "OXP-013",
+      "category": "operations",
+      "runs": 3,
+      "detected": 3,
+      "detection_rate": 1.0,
+      "latency_mean_s": 1.007,
+      "latency_median_s": 0.794,
+      "latency_max_s": 1.971,
+      "timeout_s": 30.0,
+      "notes": "",
+      "raw": [
+        0.7939295768737793,
+        0.25517702102661133,
+        1.9706230163574219
+      ]
+    },
+    {
+      "scenario": "write-out-of-range",
+      "title": "HMI writes an engineering register",
+      "rule": "OXP-002",
+      "category": "security",
+      "runs": 3,
+      "detected": 3,
+      "detection_rate": 1.0,
+      "latency_mean_s": 0.001,
+      "latency_median_s": 0.001,
+      "latency_max_s": 0.001,
+      "timeout_s": 30.0,
+      "notes": "Refused by the conduit: Illegal Data Address",
+      "raw": [
+        0.001313924789428711,
+        0.00101470947265625,
+        0.0012171268463134766
+      ]
+    },
+    {
+      "scenario": "unlisted-host",
+      "title": "Host outside the conduit policy reads a PLC",
+      "rule": "OXP-003",
+      "category": "security",
+      "runs": 3,
+      "detected": 3,
+      "detection_rate": 1.0,
+      "latency_mean_s": 0.001,
+      "latency_median_s": 0.001,
+      "latency_max_s": 0.001,
+      "timeout_s": 30.0,
+      "notes": "",
+      "raw": [
+        0.0011680126190185547,
+        0.0010421276092529297,
+        0.0009236335754394531
+      ]
+    },
+    {
+      "scenario": "identification-denied",
+      "title": "HMI reads device identification",
+      "rule": "OXP-001",
+      "category": "security",
+      "runs": 3,
+      "detected": 3,
+      "detection_rate": 1.0,
+      "latency_mean_s": 0.001,
+      "latency_median_s": 0.001,
+      "latency_max_s": 0.001,
+      "timeout_s": 30.0,
+      "notes": "",
+      "raw": [
+        0.0013611316680908203,
+        0.0008785724639892578,
+        0.0010845661163330078
+      ]
+    },
+    {
+      "scenario": "new-pattern",
+      "title": "Permitted host reads a register block it never read before",
+      "rule": "OXP-017",
+      "category": "anomaly",
+      "runs": 3,
+      "detected": 3,
+      "detection_rate": 1.0,
+      "latency_mean_s": 0.003,
+      "latency_median_s": 0.002,
+      "latency_max_s": 0.004,
+      "timeout_s": 30.0,
+      "notes": "",
+      "raw": [
+        0.0040073394775390625,
+        0.002233266830444336,
+        0.0019445419311523438
+      ]
+    },
+    {
+      "scenario": "mqtt-new-topic",
+      "title": "Unknown IoT publisher appears on the broker",
+      "rule": "OXP-019",
+      "category": "iot",
+      "runs": 3,
+      "detected": 3,
+      "detection_rate": 1.0,
+      "latency_mean_s": 0.002,
+      "latency_median_s": 0.002,
+      "latency_max_s": 0.002,
+      "timeout_s": 30.0,
+      "notes": "",
+      "raw": [
+        0.001961946487426758,
+        0.0019712448120117188,
+        0.0014903545379638672
+      ]
+    },
+    {
+      "scenario": "stuck-sensor",
+      "title": "Level transmitter stuck while the intake pump fails",
+      "rule": "OXP-018",
+      "category": "integrity",
+      "runs": 3,
+      "detected": 3,
+      "detection_rate": 1.0,
+      "latency_mean_s": 4.652,
+      "latency_median_s": 4.78,
+      "latency_max_s": 5.212,
+      "timeout_s": 45,
+      "notes": "Mass-balance invariant catches a frozen sensor that hides a draining tank",
+      "raw": [
+        4.779644012451172,
+        3.9636430740356445,
+        5.212496757507324
+      ]
+    },
+    {
+      "scenario": "dosing-failure",
+      "title": "Chlorine dosing pump fails",
+      "rule": "OXP-005",
+      "category": "integrity",
+      "runs": 3,
+      "detected": 3,
+      "detection_rate": 1.0,
+      "latency_mean_s": 24.675,
+      "latency_median_s": 25.067,
+      "latency_max_s": 25.988,
+      "timeout_s": 80,
+      "notes": "Residual decays below the safe envelope; detection time is dominated by process dynamics",
+      "raw": [
+        25.066696882247925,
+        25.98844265937805,
+        22.970614671707153
+      ]
+    },
+    {
+      "scenario": "plc-blackout",
+      "title": "PLC stops answering (power/network loss)",
+      "rule": "OXP-016",
+      "category": "availability",
+      "runs": 3,
+      "detected": 3,
+      "detection_rate": 1.0,
+      "latency_mean_s": 1.235,
+      "latency_median_s": 0.789,
+      "latency_max_s": 2.213,
+      "timeout_s": 30,
+      "notes": "",
+      "raw": [
+        0.7888402938842773,
+        0.7035670280456543,
+        2.213271379470825
+      ]
+    },
+    {
+      "scenario": "plc-offline-integrity",
+      "title": "Integrity monitor notices the silent PLC",
+      "rule": "OXP-007",
+      "category": "availability",
+      "runs": 3,
+      "detected": 3,
+      "detection_rate": 1.0,
+      "latency_mean_s": 6.388,
+      "latency_median_s": 6.437,
+      "latency_max_s": 6.447,
+      "timeout_s": 30,
+      "notes": "",
+      "raw": [
+        6.2803473472595215,
+        6.4371466636657715,
+        6.447011947631836
+      ]
+    },
+    {
+      "scenario": "firmware-change",
+      "title": "Device reports a different firmware revision",
+      "rule": "OXP-008",
+      "category": "integrity",
+      "runs": 3,
+      "detected": 3,
+      "detection_rate": 1.0,
+      "latency_mean_s": 18.49,
+      "latency_median_s": 24.237,
+      "latency_max_s": 25.553,
+      "timeout_s": 45,
+      "notes": "",
+      "raw": [
+        25.552937746047974,
+        5.6797826290130615,
+        24.23674511909485
+      ]
+    },
+    {
+      "scenario": "rogue-device",
+      "title": "Unknown Modbus device appears on Level 1",
+      "rule": "OXP-009",
+      "category": "network",
+      "runs": 3,
+      "detected": 3,
+      "detection_rate": 1.0,
+      "latency_mean_s": 14.378,
+      "latency_median_s": 4.198,
+      "latency_max_s": 34.842,
+      "timeout_s": 90,
+      "notes": "Bounded by the discovery interval (60 s locally)",
+      "raw": [
+        34.842369079589844,
+        4.197622537612915,
+        4.0938332080841064
+      ]
+    }
+  ]
+}

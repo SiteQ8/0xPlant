@@ -18,6 +18,7 @@ from __future__ import annotations
 import argparse
 import asyncio
 import http.cookiejar
+import itertools
 import json
 import os
 import signal
@@ -77,6 +78,30 @@ def fault(plc: str, spec: dict) -> None:
     urllib.request.urlopen(req, timeout=5).read()
 
 
+def restore(console: Console, plc: str, timeout: float = 30.0) -> None:
+    """Clears the faults of a PLC and waits until the integrity monitor has read it again, so the next scenario starts from a healthy plant."""
+    fault(plc, {"type": "clear"})
+    cleared = time.time()
+    while time.time() < cleared + timeout:
+        seen = console.call("/api/process").get(plc) or {}
+        if seen.get("online") and seen.get("ts", 0) > cleared:
+            return
+        time.sleep(0.5)
+
+
+def wait_for_flow(console: Console, timeout: float = 600.0) -> None:
+    """Waits until water flows through the treatment and the clearwell has room for more of it.
+
+    A fault in a section that stands still changes no value, so there is nothing to detect until the water moves again."""
+    deadline = time.time() + timeout
+    while time.time() < deadline:
+        shown = console.call("/api/process")
+        value = lambda plc, tag: ((shown.get(plc) or {}).get("tags", {}).get(tag) or {}).get("value") or 0.0  # noqa: E731
+        if value("PLC-002", "FT-201") > 50 and value("PLC-003", "LT-301") < 78:
+            return
+        time.sleep(1)
+
+
 def modbus(plc: str, source: str, fn: Callable) -> None:
     async def go():
         try:
@@ -98,18 +123,27 @@ class Scenario:
     rule: str
     action: Callable[[], None]
     cleanup: Callable[[], None] = lambda: None
+    ready: Callable[[], None] = lambda: None      # waits for the state of the plant the scenario needs
     timeout: float = 30.0
     needs_baseline: bool = False
     category: str = "security"
     notes: str = ""
 
 
-def scenarios() -> List[Scenario]:
+def scenarios(console: Optional[Console] = None) -> List[Scenario]:
     rogue_server = {}
+    # a block, a sensor or a host is new only once, so every run takes the next one
+    blocks, sensors, hosts = itertools.count(150), itertools.count(900), itertools.count(25)
+
+    def read_new_block():
+        start = next(blocks)
+        modbus("PLC-002", HMI_IP, lambda c: c.read_holding_registers(start, 8))
 
     def start_rogue():
+        address = f"127.0.1.{next(hosts)}"
+
         async def go():
-            srv = ModbusServer(DataStore(), DeviceIdentity(vendor_name="Unknown", model_name="Field-Gateway-X"), "127.0.1.25", 5020)
+            srv = ModbusServer(DataStore(), DeviceIdentity(vendor_name="Unknown", model_name="Field-Gateway-X"), address, 5020)
             await srv.start()
             rogue_server["stop"] = asyncio.Event()
             await rogue_server["stop"].wait()
@@ -124,10 +158,12 @@ def scenarios() -> List[Scenario]:
             rogue_server["loop"].call_soon_threadsafe(rogue_server["stop"].set)
 
     def mqtt_new_topic():
+        name = f"VIB-{next(sensors)}"
+
         async def go():
             c = MQTTClient("127.0.3.50", 1883, client_id="exp-sensor")
             await c.connect()
-            await c.publish("plant/intake/VIB-999", json.dumps({"sensor": "VIB-999", "vibration_mm_s": 9.9}).encode())
+            await c.publish(f"plant/intake/{name}", json.dumps({"sensor": name, "vibration_mm_s": 9.9}).encode())
             await c.close()
         asyncio.run(go())
 
@@ -144,18 +180,18 @@ def scenarios() -> List[Scenario]:
         Scenario("identification-denied", "HMI reads device identification", "OXP-001",
                  lambda: modbus("PLC-001", HMI_IP, lambda c: c.read_device_identification())),
         Scenario("new-pattern", "Permitted host reads a register block it never read before", "OXP-017",
-                 lambda: modbus("PLC-002", HMI_IP, lambda c: c.read_holding_registers(150, 8)), needs_baseline=True, category="anomaly"),
+                 read_new_block, needs_baseline=True, category="anomaly"),
         Scenario("mqtt-new-topic", "Unknown IoT publisher appears on the broker", "OXP-019", mqtt_new_topic, needs_baseline=True, category="iot"),
         Scenario("stuck-sensor", "Level transmitter stuck while the intake pump fails", "OXP-018",
                  lambda: (fault("PLC-001", {"type": "actuator_fail", "tag": "P-101", "duration_s": 60}), fault("PLC-001", {"type": "sensor_stuck", "tag": "LT-101", "duration_s": 60})),
-                 lambda: fault("PLC-001", {"type": "clear"}), timeout=45, category="integrity", notes="Mass-balance invariant catches a frozen sensor that hides a draining tank"),
+                 lambda: fault("PLC-001", {"type": "clear"}), lambda: wait_for_flow(console), timeout=45, category="integrity", notes="Mass-balance invariant catches a frozen sensor that hides a draining tank"),
         Scenario("dosing-failure", "Chlorine dosing pump fails", "OXP-005",
-                 lambda: fault("PLC-002", {"type": "actuator_fail", "tag": "P-201", "duration_s": 90}), lambda: fault("PLC-002", {"type": "clear"}), timeout=80, category="integrity",
+                 lambda: fault("PLC-002", {"type": "actuator_fail", "tag": "P-201", "duration_s": 90}), lambda: fault("PLC-002", {"type": "clear"}), lambda: wait_for_flow(console), timeout=80, category="integrity",
                  notes="Residual decays below the safe envelope; detection time is dominated by process dynamics"),
         Scenario("plc-blackout", "PLC stops answering (power/network loss)", "OXP-016",
-                 lambda: fault("PLC-003", {"type": "blackout", "duration_s": 20}), timeout=30, category="availability"),
+                 lambda: fault("PLC-003", {"type": "blackout", "duration_s": 40}), lambda: restore(console, "PLC-003"), timeout=30, category="availability"),
         Scenario("plc-offline-integrity", "Integrity monitor notices the silent PLC", "OXP-007",
-                 lambda: fault("PLC-003", {"type": "blackout", "duration_s": 20}), timeout=30, category="availability"),
+                 lambda: fault("PLC-003", {"type": "blackout", "duration_s": 40}), lambda: restore(console, "PLC-003"), timeout=30, category="availability"),
         Scenario("firmware-change", "Device reports a different firmware revision", "OXP-008",
                  lambda: fault("PLC-002", {"type": "identity", "value": "9.9.9", "duration_s": 60}), lambda: fault("PLC-002", {"type": "clear"}), timeout=45, category="integrity"),
         Scenario("rogue-device", "Unknown Modbus device appears on Level 1", "OXP-009", start_rogue, stop_rogue, timeout=90, category="network",
@@ -166,7 +202,7 @@ def scenarios() -> List[Scenario]:
 def run(args) -> dict:
     console = Console()
     console.login()
-    all_scenarios = {s.key: s for s in scenarios()}
+    all_scenarios = {s.key: s for s in scenarios(console)}
     selected = [all_scenarios[k] for k in (args.scenarios.split(",") if args.scenarios else all_scenarios)]
     results: Dict[str, list] = {s.key: [] for s in selected}
     quiet_t0 = time.time()
@@ -180,6 +216,7 @@ def run(args) -> dict:
     print(f"false alerts during the quiet period: {quiet_alerts or 'none'}")
     for run_no in range(args.runs):
         for s in selected:
+            s.ready()
             console.resolve_all()
             t0 = time.time()
             latency, error = None, ""
@@ -202,8 +239,8 @@ def run(args) -> dict:
         lat = [x for x in results[s.key] if x is not None]
         summary.append({"scenario": s.key, "title": s.title, "rule": s.rule, "category": s.category, "runs": len(results[s.key]),
                         "detected": len(lat), "detection_rate": len(lat) / max(1, len(results[s.key])),
-                        "latency_mean_s": round(statistics.mean(lat), 2) if lat else None, "latency_median_s": round(statistics.median(lat), 2) if lat else None,
-                        "latency_max_s": round(max(lat), 2) if lat else None, "timeout_s": s.timeout, "notes": s.notes, "raw": results[s.key]})
+                        "latency_mean_s": round(statistics.mean(lat), 3) if lat else None, "latency_median_s": round(statistics.median(lat), 3) if lat else None,
+                        "latency_max_s": round(max(lat), 3) if lat else None, "timeout_s": s.timeout, "notes": s.notes, "raw": results[s.key]})
     return {"generated": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "runs": args.runs, "learning_s": args.learning_s,
             "false_alerts_quiet_period": quiet_alerts, "scenarios": summary}
 
@@ -214,12 +251,12 @@ def write_report(report: dict, out_dir: str) -> str:
     jpath = os.path.join(out_dir, f"experiments-{stamp}.json")
     with open(jpath, "w") as fh:
         json.dump(report, fh, indent=2)
-    lines = [f"# 0xPlant detection experiments — {report['generated']}", "",
-             f"Runs per scenario: {report['runs']} · learning window: {report['learning_s']} s · false alerts in the quiet period: {report['false_alerts_quiet_period'] or 'none'}", "",
-             "| Scenario | Rule | Category | Detected | Mean latency (s) | Median (s) | Max (s) | Notes |", "|---|---|---|---|---|---|---|---|"]
+    lines = [f"# 0xPlant detection experiments, {report['generated']}", "",
+             f"Runs of each scenario: {report['runs']}. Learning window: {report['learning_s']} s. False alerts in the quiet period: {', '.join(report['false_alerts_quiet_period']) or 'none'}.", "",
+             "| Scenario | Rule | Category | Detected | Mean (s) | Median (s) | Max (s) | Notes |", "|---|---|---|---|---|---|---|---|"]
     for s in report["scenarios"]:
-        lines.append(f"| {s['title']} | {s['rule']} | {s['category']} | {s['detected']}/{s['runs']} | {s['latency_mean_s'] if s['latency_mean_s'] is not None else '—'} | "
-                     f"{s['latency_median_s'] if s['latency_median_s'] is not None else '—'} | {s['latency_max_s'] if s['latency_max_s'] is not None else '—'} | {s['notes']} |")
+        mean, median, most = ("" if s[k] is None else s[k] for k in ("latency_mean_s", "latency_median_s", "latency_max_s"))
+        lines.append(f"| {s['title']} | {s['rule']} | {s['category']} | {s['detected']}/{s['runs']} | {mean} | {median} | {most} | {s['notes']} |")
     mpath = os.path.join(out_dir, f"experiments-{stamp}.md")
     with open(mpath, "w") as fh:
         fh.write("\n".join(lines) + "\n")
@@ -249,7 +286,7 @@ def main() -> int:
             except FileNotFoundError:
                 pass
         lab = subprocess.Popen([sys.executable, "scripts/run_local.py", "--no-hmi"], cwd=ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-        print("lab starting…")
+        print("the lab is starting")
         time.sleep(25)
     try:
         report = run(args)
