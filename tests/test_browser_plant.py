@@ -142,3 +142,16 @@ def test_browser_integrity_monitor_detects_injected_faults_without_false_alerts(
     assert ["AAHH_LIMIT", "config", "unreviewed"] in r["changes"] and ["PRESSURE_SP", "setpoint", "logged"] in r["changes"]
     assert "OXP-013" in r["eventRules"]
     assert "OXP-005:PLC-002:AT-201" in r["afterDosing"]
+
+
+def test_the_drawing_of_the_plant_does_not_call_a_section_normal_when_its_physics_rule_is_broken():
+    # the values can all be in range while the reading of a tank is frozen, which is the case the rule is there for
+    r = node("""
+      const fs = require('fs'); const src = fs.readFileSync('oxplant/ui.js', 'utf8');
+      const body = src.slice(src.indexOf('function plantOverviewSvg'), src.indexOf('function postureScore'));
+      const draw = new Function('tagVal', 'css', 'num', 'esc', body + ' return plantOverviewSvg;')(() => 47.1, (n) => n, (v, d) => Number(v).toFixed(d), String);
+      const plc = (invariant, level = 'ok', online = true) => ({ online, tags: { 'LT-101': { value: 47.1, status: level } }, invariants: { 'intake-mass-balance': { status: invariant } } });
+      const state = (p) => /on PLC-001: ([^"]+)"/.exec(draw({ 'PLC-001': p, 'PLC-002': plc('ok'), 'PLC-003': plc('ok') }))[1];
+      console.log(JSON.stringify([state(plc('ok')), state(plc('violated')), state(plc('ok', 'low')), state(plc('violated', 'ok', false))]));
+    """)
+    assert r == ["Normal", "Physics disagree", "1 to check", "Offline"]

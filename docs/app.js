@@ -200,8 +200,8 @@
     const pump = (x, y, on, name) => `<circle cx="${x}" cy="${y}" r="14" fill="${on ? css('--green') : css('--white')}" stroke="${on ? css('--green') : css('--text3')}" stroke-width="1.5"/><path d="M${x - 5} ${y - 7}L${x + 8} ${y}L${x - 5} ${y + 7}Z" fill="${on ? css('--white') : css('--text3')}"/>${label(x, y + 30, name, 'middle')}`;
     const tank = (x, level, name) => `<rect x="${x}" y="40" width="90" height="100" rx="3" fill="${css('--bg')}" stroke="${css('--text3')}" stroke-width="1.5"/>${level == null ? '' : `<rect x="${x + 2}" y="${138 - 96 * Math.max(0, Math.min(100, level)) / 100}" width="86" height="${96 * Math.max(0, Math.min(100, level)) / 100}" fill="${css('--cyan')}" opacity=".35"/>`}${label(x + 45, 158, name, 'middle')}`;
     const frame = (a, name, body) => {
-      const p = st(a), out = Object.values(p.tags || {}).filter((t) => t.status !== 'ok').length;
-      const state = !p.online ? ['Offline', '--red'] : out ? [`${out} to check`, '--amber'] : ['Normal', '--green2'];
+      const p = st(a), out = Object.values(p.tags || {}).filter((t) => t.status !== 'ok').length, broken = Object.values(p.invariants || {}).some((i) => i.status === 'violated');
+      const state = !p.online ? ['Offline', '--red'] : broken ? ['Physics disagree', '--red'] : out ? [`${out} to check`, '--amber'] : ['Normal', '--green2'];
       return `<svg class="node" data-asset="${esc(a)}" viewBox="0 0 320 172" role="img" aria-label="${esc(name)} on ${esc(a)}: ${state[0]}"><text x="12" y="20" font-size="14" font-weight="600" fill="${css('--text')}">${esc(name)} <tspan font-weight="400" font-size="12" fill="${css('--text2')}">${esc(a)}</tspan></text><text x="308" y="20" font-size="13" font-weight="600" text-anchor="end" fill="${css(state[1])}">${state[0]}</text>${body}</svg>`;
     };
     const f1 = v('PLC-001', 'FT-101'), l1 = v('PLC-001', 'LT-101'), sc1 = v('PLC-001', 'SC-101');
