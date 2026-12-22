@@ -48,7 +48,7 @@ def test_hmi_state_and_operator_writes(run):
         status, res = await loop.run_in_executor(None, call, "POST", "/api/write", {"plc": "PLC-001", "tag": "RESET_CMD", "value": 1})
         assert status == 200 and res["ok"]
         status, page = await loop.run_in_executor(None, call, "GET", "/")
-        assert status == 200 and b"Operator HMI" in page
+        assert status == 200 and b"Operator screen" in page
         status, res = await loop.run_in_executor(None, call, "POST", "/api/write", {"plc": "PLC-001", "tag": "PUMP_SPEED_SP", "value": 65})
         assert status == 200 and res["ok"] and await wait_for(lambda: plc.store.holding[102] == 6500, 3)
         status, res = await loop.run_in_executor(None, call, "POST", "/api/write", {"plc": "PLC-001", "tag": "LAHH_LIMIT", "value": 50})

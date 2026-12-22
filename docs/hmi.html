@@ -3,162 +3,153 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>0xPlant Water Works — Operator HMI</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' rx='3' fill='%230EA5E9'/><text x='8' y='12' text-anchor='middle' font-size='7' fill='%23000' font-weight='bold'>WW</text></svg>">
+<title>0xPlant Water Works, operator screen</title>
+<meta name="description" content="The operator screen of the simulated water works in the 0xPlant lab.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%230b3b2e'/><circle cx='22.5' cy='32' r='9.6' fill='none' stroke='%23fff' stroke-width='5'/><path d='M35 23.5 52 40.5v-17L35 40.5Z' fill='%2322c98b'/></svg>">
 <style>
-*{box-sizing:border-box;margin:0;padding:0}
-:root{--bg:#0B1220;--panel:#111A2E;--panel2:#16213A;--line:#243352;--text:#E2E8F0;--muted:#94A3B8;--ok:#22C55E;--warn:#F59E0B;--bad:#EF4444;--blue:#38BDF8;--water:#0EA5E9;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--sans:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
-body{background:radial-gradient(1200px 500px at 80% -10%,#12233f 0%,var(--bg) 60%);color:var(--text);font-family:var(--sans);font-size:14px;min-height:100vh}
-header{display:flex;align-items:center;justify-content:space-between;padding:10px 22px;background:rgba(17,26,46,.92);backdrop-filter:blur(6px);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:10;gap:12px;flex-wrap:wrap}
-header h1{font-size:1.02rem;font-family:var(--mono);color:var(--blue);display:flex;align-items:center;gap:10px}
-header h1 i{width:28px;height:28px;border-radius:7px;background:var(--water);color:#04253a;display:grid;place-items:center;font-size:.65rem;font-style:normal;font-weight:800}
-header h1 span{color:var(--muted);font-weight:400;font-size:.76rem}
-nav{display:flex;gap:4px}nav button{background:transparent;border:1px solid transparent;color:var(--muted);padding:6px 12px;border-radius:8px;font-size:.8rem}nav button.on{background:rgba(56,189,248,.12);border-color:rgba(56,189,248,.35);color:var(--blue)}nav button .n{display:inline-block;min-width:18px;padding:0 5px;border-radius:9px;background:var(--bad);color:#fff;font-size:.66rem;font-family:var(--mono);margin-left:6px}nav button .n:empty{display:none}
-.status{display:flex;gap:14px;font-family:var(--mono);font-size:.72rem;color:var(--muted);align-items:center}
-.status b{color:var(--text)}
-.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--bad);margin-right:6px;box-shadow:0 0 0 3px rgba(239,68,68,.15)}
-.dot.on{background:var(--ok);box-shadow:0 0 0 3px rgba(34,197,94,.18)}
-#banner{display:none;margin:14px 22px 0;padding:10px 16px;border-radius:10px;border:1px solid var(--bad);background:rgba(239,68,68,.12);color:#FCA5A5;font-family:var(--mono);font-size:.8rem;animation:blink 1.4s infinite}
-#banner.on{display:flex;justify-content:space-between;align-items:center}
-@keyframes blink{0%,100%{box-shadow:0 0 0 0 rgba(239,68,68,.35)}50%{box-shadow:0 0 0 6px rgba(239,68,68,0)}}
-.screen{display:none}.screen.on{display:block}main.grid.screen:not(.on){display:none}
-main.grid{padding:16px 22px;display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
-@media(max-width:1200px){main.grid{grid-template-columns:1fr}}
-.page{padding:16px 22px}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 10px 30px -18px rgba(0,0,0,.8);margin-bottom:16px}
-.card h2{font-size:.86rem;font-family:var(--mono);padding:11px 14px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;background:linear-gradient(180deg,rgba(255,255,255,.03),transparent)}
-.pid{padding:10px 12px 4px}
-svg.pid-svg{width:100%;height:210px;display:block}
-.pipe{stroke:#3B4C6E;stroke-width:5;fill:none;stroke-linecap:round}
-.pipe-flow{stroke:var(--water);stroke-width:3;fill:none;stroke-dasharray:7 9;stroke-linecap:round;opacity:0;transition:opacity .3s}
-.pipe-flow.on{opacity:1;animation:flow 1s linear infinite}.pipe-flow.chem{stroke:#F59E0B}
-@keyframes flow{to{stroke-dashoffset:-32}}
-.pump .body{fill:#334155;stroke:#94A3B8;stroke-width:1.5;transition:fill .3s}.pump.on .body{fill:#16A34A}.pump.fail .body{fill:#7F1D1D}
-.pump .imp{stroke:#E2E8F0;stroke-width:2;fill:none;transform-box:fill-box;transform-origin:center}.pump.on .imp{animation:spin .9s linear infinite}
-@keyframes spin{to{transform:rotate(360deg)}}
-.valve{fill:#334155;stroke:#94A3B8;stroke-width:1.5;transition:fill .3s}.valve.on{fill:var(--water)}
-.tank{fill:#0B1220;stroke:#94A3B8;stroke-width:1.5}.level{fill:url(#waterGrad);transition:height .5s,y .5s}
-.lbl{font-family:var(--mono);font-size:9px;fill:#94A3B8}.val{font-family:var(--mono);font-size:13px;fill:#fff;font-weight:700}
-.filter{fill:#1E293B;stroke:#94A3B8;stroke-width:1.5;transition:fill .3s}.filter.bw{fill:#7C3AED}
-.gauges{display:flex;gap:10px;padding:0 12px 6px;justify-content:space-around}
-.gauge{width:110px;text-align:center}.gauge svg{width:110px;height:64px;display:block}.gauge .g-val{font-family:var(--mono);font-size:.9rem;font-weight:700;margin-top:-18px}.gauge .g-lbl{font-size:.64rem;color:var(--muted);font-family:var(--mono)}
-.vals{display:grid;grid-template-columns:1fr 1fr;gap:5px 14px;padding:6px 14px 10px;font-family:var(--mono);font-size:.76rem}
-.vals div{display:flex;justify-content:space-between;border-bottom:1px dashed var(--line);padding:3px 0}.vals b{color:var(--blue);font-weight:600}
-.ctl{padding:10px 14px 12px;border-top:1px solid var(--line);background:var(--panel2)}
-.ctl .row{display:flex;gap:8px;align-items:center;margin:6px 0;flex-wrap:wrap}.ctl label{font-size:.72rem;color:var(--muted);min-width:150px}
-.ctl input{width:84px;padding:6px 8px;background:var(--bg);border:1px solid var(--line);border-radius:7px;color:var(--text);font-family:var(--mono);font-size:.78rem;outline:none}.ctl input:focus{border-color:var(--blue)}
-button{padding:6px 11px;border-radius:7px;border:1px solid var(--line);background:#1E293B;color:var(--text);cursor:pointer;font-size:.75rem;transition:transform .08s,border-color .15s}
-button:hover{border-color:var(--blue)}button:active{transform:scale(.97)}button:disabled{opacity:.4;cursor:not-allowed}
-button.primary{background:#0369A1;border-color:#0EA5E9}button.danger{background:#7F1D1D;border-color:#EF4444}button.sel{outline:2px solid var(--blue)}button.big{padding:12px 22px;font-size:.9rem;font-weight:700}
-.mode{font-family:var(--mono);font-size:.68rem;padding:2px 9px;border-radius:10px;border:1px solid var(--line)}
-.mode.auto{color:var(--ok);border-color:var(--ok);background:rgba(34,197,94,.1)}.mode.man{color:var(--warn);border-color:var(--warn);background:rgba(245,158,11,.1)}
-table{width:100%;border-collapse:collapse;font-size:.78rem}th{text-align:left;font-family:var(--mono);font-size:.62rem;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;padding:8px 12px;border-bottom:1px solid var(--line)}td{padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
-tr.unack td{background:rgba(239,68,68,.08)}tr.cleared td{color:var(--muted)}
-.badge{display:inline-block;padding:2px 8px;border-radius:6px;font-family:var(--mono);font-size:.62rem;font-weight:600;text-transform:uppercase;border:1px solid}
-.b-trip{color:#FCA5A5;border-color:#7F1D1D;background:rgba(239,68,68,.15)}.b-alarm{color:#FCD34D;border-color:#78350F;background:rgba(245,158,11,.15)}.b-ok{color:#86EFAC;border-color:#14532D;background:rgba(34,197,94,.12)}.b-grey{color:var(--muted);border-color:var(--line)}
-#alarms{grid-column:1/-1}#alarms ul{list-style:none;padding:8px 14px;font-family:var(--mono);font-size:.78rem}
-#alarms li{padding:5px 0;border-bottom:1px dashed var(--line);display:flex;gap:10px;align-items:center}#alarms li::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
-#alarms li.trip{color:#FCA5A5}#alarms li.alarm{color:#FCD34D}#alarms li.none{color:#86EFAC}
-canvas.trend{width:100%;height:300px;display:block;padding:8px 14px}canvas#tr{height:190px}
-.seq{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:14px}.seq .st{padding:12px 16px;border-radius:10px;border:1px solid var(--line);font-family:var(--mono);font-size:.78rem;color:var(--muted);min-width:120px;text-align:center}.seq .st.on{border-color:var(--blue);color:#fff;background:rgba(56,189,248,.12);box-shadow:0 0 0 4px rgba(56,189,248,.12)}.seq .arrow{color:var(--muted)}
-.tagpick{display:flex;flex-wrap:wrap;gap:6px;padding:10px 14px}.tagpick label{font-family:var(--mono);font-size:.7rem;border:1px solid var(--line);border-radius:6px;padding:3px 8px;cursor:pointer;color:var(--muted)}.tagpick label.on{border-color:var(--blue);color:#fff;background:rgba(56,189,248,.12)}
-.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px;padding:12px 14px}.kv div{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:.76rem}.kv b{display:block;font-family:var(--mono);font-size:.64rem;color:var(--muted);text-transform:uppercase;margin-bottom:2px}
-#toast{position:fixed;right:20px;bottom:20px;padding:10px 14px;border-radius:8px;background:#1E293B;border:1px solid var(--line);font-size:.8rem;display:none;max-width:460px;box-shadow:0 10px 30px rgba(0,0,0,.5);z-index:50}
-#toast.err{border-color:var(--bad);color:#FCA5A5}#toast.ok{border-color:var(--ok);color:#86EFAC}
-#login{position:fixed;inset:0;background:radial-gradient(900px 500px at 50% 30%,#12304a,#0B1220 70%);display:none;align-items:center;justify-content:center;z-index:100}#login.on{display:flex}
-#login .box{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:28px;width:380px;max-width:92vw}#login h2{font-family:var(--mono);color:var(--blue);margin-bottom:4px}#login p{color:var(--muted);font-size:.76rem;margin-bottom:14px}#login input{width:100%;margin:6px 0;padding:9px 11px;background:var(--bg);border:1px solid var(--line);border-radius:8px;color:var(--text);font-family:var(--mono)}#login .err{color:#FCA5A5;font-size:.74rem;min-height:16px;margin-top:6px}
-footer{padding:10px 22px;color:var(--muted);font-size:.7rem;font-family:var(--mono)}
-#demoBar{display:none;margin:14px 22px 0;padding:8px 14px;border:1px dashed #A78BFA;border-radius:10px;background:rgba(167,139,250,.08);font-family:var(--mono);font-size:.72rem;color:#C4B5FD;align-items:center;gap:8px;flex-wrap:wrap}#demoBar.on{display:flex}#demoBar b{color:#E9D5FF;margin-right:6px}#demoBar select{background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:7px;padding:4px 6px;font-family:var(--mono);font-size:.72rem}#demoBar button{font-size:.7rem;padding:4px 9px}#demoBar button.fault{border-color:#7C3AED}
+/* The operator screen of 0xPlant Water Works. The ground is quiet, water is blue, what runs is green, and amber and red
+   are kept for alarms, so an alarm is the brightest thing on the screen. */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{color-scheme:dark;--bg:#0c1613;--panel:#12201b;--panel2:#172a23;--line:#29413a;--line2:#4a675d;--text:#e6efea;--muted:#a9bcb3;--ok:#22c98b;--warn:#e9b04f;--bad:#ff8a7a;--blue:#8bc7ec;--water:#3d93c4;
+ --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--sans:'Alexandria',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+html,body{overflow-x:clip}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);font-size:14px;line-height:1.5;min-height:100vh}
+button,input,select{font:inherit;color:inherit}:focus-visible{outline:2px solid var(--ok);outline-offset:2px}
+header{position:sticky;top:0;z-index:10;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 20px;padding:10px 24px;background:var(--panel);border-bottom:1px solid var(--line)}
+header h1{display:flex;align-items:center;gap:12px;font-size:1.0625rem;font-weight:600;line-height:1.3}header h1 .mark{width:36px;height:36px;flex:none}header h1 span{display:block;font-size:.8125rem;font-weight:400;color:var(--muted)}
+nav{display:flex;flex-wrap:wrap;gap:4px}nav button{min-height:38px;padding:0 14px;background:none;border:1px solid transparent;border-radius:6px;color:var(--muted);cursor:pointer}nav button:hover{color:var(--text)}nav button.on{background:var(--panel2);border-color:var(--line2);color:var(--text);font-weight:600}
+nav button .n{display:inline-block;min-width:22px;margin-left:8px;padding:0 6px;border-radius:4px;background:#a3261a;color:#fff;font-size:.75rem;text-align:center}nav button .n:empty{display:none}
+.status{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;color:var(--muted);font-variant-numeric:tabular-nums}.status b{color:var(--text);font-weight:600}#links{display:flex;gap:14px}
+.dot{display:inline-block;width:8px;height:8px;margin-right:6px;border-radius:50%;background:var(--bad)}.dot.on{background:var(--ok)}
+#banner{display:none;margin:16px 24px 0;padding:12px 16px;border-radius:6px;background:#a3261a;color:#fff}#banner.on{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 24px}#bannerText{font-weight:600}
+.screen{display:none}.screen.on{display:block}main.grid.on{display:grid}
+main.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;padding:16px 24px}main.grid .card{margin-bottom:0}
+@media(max-width:1200px){main.grid{grid-template-columns:minmax(0,1fr)}}
+.page{padding:16px 24px}
+.card{margin-bottom:16px;background:var(--panel);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.card h2{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px;min-height:52px;padding:8px 16px;font-size:1rem;font-weight:600;border-bottom:1px solid var(--line)}
+.pid{padding:12px 12px 4px}svg.pid-svg{display:block;width:100%;height:auto}
+.pipe{stroke:var(--line2);stroke-width:6;fill:none}.pipe-flow{stroke:var(--water);stroke-width:4;fill:none;stroke-dasharray:7 9;opacity:0}.pipe-flow.on{opacity:1}.pipe-flow.chem{stroke:var(--warn)}
+.pump .body{fill:var(--panel2);stroke:var(--muted);stroke-width:1.5}.pump.on .body{fill:#0f7a55;stroke:var(--ok)}.pump.fail .body{fill:#7c1f15}.pump .imp{stroke:var(--text);stroke-width:2;fill:none;transform-box:fill-box;transform-origin:center}
+@media(prefers-reduced-motion:no-preference){.pipe-flow.on{animation:flow 1.2s linear infinite}.pump.on .imp{animation:spin 1.4s linear infinite}}
+@keyframes flow{to{stroke-dashoffset:-32}}@keyframes spin{to{transform:rotate(360deg)}}
+.valve{fill:var(--panel2);stroke:var(--muted);stroke-width:1.5}.valve.on{fill:var(--water)}.tank{fill:var(--bg);stroke:var(--muted);stroke-width:1.5}.level{fill:var(--water);opacity:.55}
+.lbl{font-size:10.5px;fill:var(--muted)}.val{font-size:14px;font-weight:600;fill:#fff}.filter{fill:var(--panel2);stroke:var(--muted);stroke-width:1.5}.filter.bw{fill:#8a5a00}
+.gauges{display:flex;justify-content:space-around;gap:10px;padding:4px 12px 10px}.gauge{flex:0 1 110px;min-width:0;text-align:center}.gauge svg{display:block;width:100%;height:auto}.gauge .g-val{margin-top:-20px;font-size:1rem;font-weight:600;font-variant-numeric:tabular-nums}.gauge .g-lbl{font-size:.75rem;color:var(--muted);white-space:nowrap}
+.vals{display:grid;grid-template-columns:1fr 1fr;gap:0 20px;padding:4px 16px 12px;font-size:.8125rem;font-variant-numeric:tabular-nums}.vals div{display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px solid var(--line)}.vals span{font-family:var(--mono);font-size:.75rem;color:var(--muted);overflow-wrap:anywhere}.vals b{font-weight:600;white-space:nowrap}
+.ctl{padding:12px 16px;background:var(--panel2);border-top:1px solid var(--line)}.ctl .row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:6px 0}.ctl label{flex:0 0 150px;color:var(--muted)}
+.ctl input{width:88px;height:34px;padding:0 10px;background:var(--bg);border:1px solid var(--line2);border-radius:6px;font-variant-numeric:tabular-nums}
+button{min-height:34px;padding:0 12px;border:1px solid var(--line2);border-radius:6px;background:var(--panel);font-size:.8125rem;cursor:pointer}button:hover{border-color:var(--muted)}button:disabled{opacity:.55;cursor:not-allowed}
+button.primary{background:#0f7a55;border-color:#0f7a55;color:#fff}button.danger{background:#a3261a;border-color:#a3261a;color:#fff}button.sel{background:var(--text);border-color:var(--text);color:var(--bg);font-weight:600}button.big{min-height:46px;padding:0 20px;font-size:.9375rem;font-weight:600}
+select{height:34px;padding:0 8px;background:var(--bg);border:1px solid var(--line2);border-radius:6px;font-size:.8125rem;font-weight:400}
+.mode{padding:1px 8px;border:1px solid var(--line2);border-radius:4px;font-size:.8125rem;font-weight:400;color:var(--muted)}.mode.auto{color:var(--ok);border-color:#1f6b50}.mode.man{color:var(--warn);border-color:#7a5a20}.hint{font-size:.8125rem;font-weight:400;color:var(--muted)}
+.wide{overflow-x:auto}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}th{padding:10px 16px;text-align:left;font-size:.8125rem;font-weight:600;color:var(--muted);border-bottom:1px solid var(--line2);white-space:nowrap}td{padding:10px 16px;border-bottom:1px solid var(--line)}
+tr.unack td{background:#2b1a16}tr.cleared td{color:var(--muted)}
+.badge{display:inline-block;padding:1px 8px;border:1px solid;border-radius:4px;font-size:.75rem;font-weight:600;white-space:nowrap}.b-trip{color:var(--bad);border-color:#8a392e}.b-alarm{color:var(--warn);border-color:#7a5a20}.b-ok{color:var(--ok);border-color:#1f6b50}.b-grey{color:var(--muted);border-color:var(--line2)}
+#alarms,#trend{grid-column:1/-1}#alarms ul{list-style:none;padding:6px 16px 10px}#alarms li{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}#alarms li:last-child{border-bottom:0}#alarms li::before{content:"";width:8px;height:8px;flex:none;border-radius:50%;background:currentColor}
+#alarms li.trip{color:var(--bad)}#alarms li.alarm{color:var(--warn)}#alarms li.none{color:var(--ok)}
+canvas.trend{display:block;width:100%;height:300px;padding:8px 16px}canvas#tr{display:block;width:100%;height:190px;padding:0 8px}
+.legend{display:flex;flex-wrap:wrap;gap:4px 20px;padding:4px 16px 16px;font-size:.8125rem}.legend i{display:inline-block;width:16px;height:3px;margin-right:8px;vertical-align:middle}
+.seq{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;padding:16px}.seq .st{padding:12px 8px;border:1px solid var(--line);border-radius:6px;color:var(--muted);text-align:center}.seq .st.on{background:#0f7a55;border-color:var(--ok);color:#fff;font-weight:600}@media(max-width:900px){.seq{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.tagpick{display:flex;flex-wrap:wrap;gap:6px;padding:14px 16px 6px}.tagpick label{min-height:30px;padding:3px 10px;border:1px solid var(--line2);border-radius:4px;font-family:var(--mono);font-size:.8125rem;color:var(--muted);cursor:pointer}.tagpick label.on{background:var(--text);border-color:var(--text);color:var(--bg)}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px 24px;padding:16px}.kv b{display:block;margin-bottom:2px;font-weight:400;color:var(--muted)}
+#toast{position:fixed;right:20px;bottom:20px;z-index:50;display:none;max-width:min(460px,calc(100vw - 40px));padding:12px 16px;border-radius:6px;background:var(--text);color:var(--bg)}#toast.err{background:#a3261a;color:#fff}
+#login{position:fixed;inset:0;z-index:100;display:none;place-items:center;padding:16px;background:#0b3b2e}#login.on{display:grid}#login .box{display:grid;gap:8px;width:min(400px,100%);padding:32px;background:var(--panel);border-radius:8px}#login .mark{width:44px;height:44px}#login h2{font-size:1.375rem;font-weight:600;line-height:1.3}#login p{color:var(--muted)}#login label{margin-top:6px;font-weight:600}#login input{height:44px;padding:0 12px;background:var(--bg);border:1px solid var(--line2);border-radius:6px;font-family:var(--mono)}#login button{min-height:46px;margin-top:10px;font-size:.9375rem;font-weight:600}#login .err{color:var(--bad);min-height:1.5em}#lnote{font-size:.8125rem}
+footer{padding:12px 24px 28px;color:var(--muted);font-size:.8125rem}footer a{color:var(--text);text-underline-offset:.25em}
+#demoBar{display:none;margin:16px 24px 0;padding:14px 16px;background:var(--panel2);border:1px solid var(--line2);border-radius:8px}#demoBar.on{display:grid;gap:10px}#demoBar .what{color:var(--muted)}#demoBar .what b{color:var(--text);font-weight:600}#demoBar .do{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+@media(max-width:700px){header{position:static}header,.page,main.grid{padding-left:16px;padding-right:16px}nav{margin:0 -4px}nav button{padding:0 10px}.gauge .g-lbl{white-space:normal}#banner,#demoBar{margin-left:16px;margin-right:16px}.ctl label{flex-basis:100%}}
+@media(max-width:480px){.vals{grid-template-columns:minmax(0,1fr)}}
 </style>
+<link rel="stylesheet" href="fonts.css">
 </head>
 <body>
-<div id="login"><div class="box"><h2>0xPlant Water Works</h2><p>Operator HMI · sign in</p><input id="lu" placeholder="username" autocomplete="username"><input id="lp" type="password" placeholder="password" autocomplete="current-password"><button class="primary" id="lb" style="width:100%;margin-top:8px">Sign in</button><div class="err" id="le"></div><p id="lnote" style="margin-top:12px">operator / Operator@2025 · supervisor / Supervisor@2025</p></div></div>
+<div id="login"><div class="box"><svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#0b3b2e"/><circle cx="22.5" cy="32" r="9.6" fill="none" stroke="#fff" stroke-width="5"/><path d="M35 23.5 52 40.5v-17L35 40.5Z" fill="#22c98b"/></svg><h2>0xPlant Water Works</h2><p>Sign in to the operator screen.</p><label for="lu">User name</label><input id="lu" autocomplete="username"><label for="lp">Password</label><input id="lp" type="password" autocomplete="current-password"><button class="primary" id="lb">Sign in</button><p class="err" id="le" role="alert"></p><p id="lnote">In the lab, operator uses Operator@2025 and supervisor uses Supervisor@2025.</p></div></div>
 <header>
-  <h1><i>WW</i>0xPlant Water Works <span>Operator HMI · HMI-001</span></h1>
+  <h1><svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#0b3b2e"/><circle cx="22.5" cy="32" r="9.6" fill="none" stroke="#fff" stroke-width="5"/><path d="M35 23.5 52 40.5v-17L35 40.5Z" fill="#22c98b"/></svg><div>0xPlant Water Works <span>Operator screen HMI-001</span></div></h1>
   <nav><button data-screen="overview" class="on">Overview</button><button data-screen="alarms">Alarms<span class="n" id="nAlarms"></span></button><button data-screen="trends">Trends</button><button data-screen="control">Plant control</button></nav>
-  <div class="status"><span>SIM CLOCK <b id="clock">--:--</b></span><span id="links"></span><span id="who"></span><button id="logout" style="display:none">Sign out</button></div>
+  <div class="status"><span>Plant clock <b id="clock">--:--</b></span><span id="links"></span><span id="who"></span><button id="logout" style="display:none">Sign out</button></div>
 </header>
-<div id="banner"><span id="bannerText"></span><span>ACTIVE INTERLOCK — supervisor reset required after the cause is cleared</span></div>
+<div id="banner" role="alert"><span id="bannerText"></span><span>A supervisor resets the interlock once its cause is gone.</span></div>
 
-<div id="demoBar"><b>RESEARCH DEMO</b><span>this plant runs in your browser (browser port of the PLC programs) · inject faults and watch the control system, alarms and interlocks react</span>
-  <span>speed <select id="demoSpeed"><option value="20">20×</option><option value="60" selected>60×</option><option value="180">180×</option><option value="600">600×</option></select></span>
-  <button class="fault" data-fault='{"plc":"PLC-001","type":"sensor_stuck","tag":"LT-101","duration_s":120}'>Freeze LT-101</button>
-  <button class="fault" data-fault='{"plc":"PLC-001","type":"actuator_fail","tag":"P-101","duration_s":120}'>P-101 failure</button>
-  <button class="fault" data-fault='{"plc":"PLC-002","type":"actuator_fail","tag":"P-201","duration_s":120}'>Dosing pump failure</button>
-  <button class="fault" data-fault='{"plc":"PLC-003","type":"sensor_offset","tag":"PT-301","value":2.5,"duration_s":90}'>Spoof PT-301 +2.5 bar</button>
-  <button class="fault" data-fault='{"plc":"PLC-002","type":"link_loss","tag":"PLC-001","duration_s":60}'>Link loss PLC-002→PLC-001</button>
-  <button class="fault" data-fault='{"plc":"PLC-003","type":"blackout","duration_s":20}'>Blackout PLC-003</button>
-  <button id="demoClear">Clear faults</button></div>
+<div id="demoBar"><div class="what"><b>Break something.</b> This plant runs in your browser, and the control system, the alarms and the interlocks react as they do in the lab.</div>
+  <div class="do">
+    <button class="fault" data-fault='{"plc":"PLC-001","type":"sensor_stuck","tag":"LT-101","duration_s":120}'>Freeze level LT-101</button>
+    <button class="fault" data-fault='{"plc":"PLC-001","type":"actuator_fail","tag":"P-101","duration_s":120}'>Stop pump P-101</button>
+    <button class="fault" data-fault='{"plc":"PLC-002","type":"actuator_fail","tag":"P-201","duration_s":120}'>Stop the dosing pump</button>
+    <button class="fault" data-fault='{"plc":"PLC-003","type":"sensor_offset","tag":"PT-301","value":2.5,"duration_s":90}'>Add 2.5 bar to PT-301</button>
+    <button class="fault" data-fault='{"plc":"PLC-002","type":"link_loss","tag":"PLC-001","duration_s":60}'>Cut PLC-002 off from PLC-001</button>
+    <button class="fault" data-fault='{"plc":"PLC-003","type":"blackout","duration_s":20}'>Power off PLC-003</button>
+    <button id="demoClear">Clear all faults</button>
+    <label>Speed <select id="demoSpeed"><option value="20">20 times</option><option value="60" selected>60 times</option><option value="180">180 times</option><option value="600">600 times</option></select></label></div></div>
 <main class="grid screen on" id="s-overview">
-  <div class="card"><h2>INTAKE — PLC-001 <span class="mode" id="m-PLC-001">…</span></h2>
-    <div class="pid"><svg class="pid-svg" viewBox="0 0 320 210">
-      <defs><linearGradient id="waterGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#38BDF8"/><stop offset="1" stop-color="#0369A1"/></linearGradient></defs>
-      <text x="10" y="18" class="lbl">RIVER</text><path d="M10 26 Q 30 20 50 26 T 90 26" stroke="#38BDF8" fill="none" stroke-width="2"/>
+  <div class="card"><h2>Intake, PLC-001 <span class="mode" id="m-PLC-001">Waiting</span></h2>
+    <div class="pid"><svg class="pid-svg" viewBox="0 0 320 210" role="img" aria-label="Intake: river, pump P-101, valve MOV-101 and tank T-101">
+      <text x="10" y="18" class="lbl">River</text><path d="M10 26 Q 30 20 50 26 T 90 26" stroke="#3d93c4" fill="none" stroke-width="2"/>
       <path class="pipe" d="M90 26 V60 H104"/><path class="pipe-flow" data-flow="i1" d="M90 26 V60 H104"/>
       <g class="pump" id="p101"><circle class="body" cx="120" cy="60" r="16"/><g class="imp"><path d="M120 48 L120 72 M108 60 L132 60 M111.5 51.5 L128.5 68.5 M128.5 51.5 L111.5 68.5"/></g></g><text x="120" y="88" class="lbl" text-anchor="middle">P-101</text>
       <path class="pipe" d="M136 60 H180"/><path class="pipe-flow" data-flow="i1" d="M136 60 H180"/>
       <rect id="mov101" class="valve" x="180" y="52" width="16" height="16"/><text x="188" y="46" class="lbl" text-anchor="middle">MOV-101</text>
-      <path class="pipe" d="M196 60 H240 V80"/><path class="pipe-flow" data-flow="i1" d="M196 60 H240 V80"/>
-      <rect class="tank" x="200" y="80" width="80" height="95"/><rect id="t101" class="level" x="201" y="174" width="78" height="0"/>
-      <text x="240" y="190" class="lbl" text-anchor="middle">T-101 INTAKE TANK</text><text id="lt101" x="240" y="132" class="val" text-anchor="middle">--%</text>
-      <path class="pipe" d="M280 150 H312"/><path class="pipe-flow" data-flow="i2" d="M280 150 H312"/><text x="296" y="144" class="lbl" text-anchor="middle">to F-201</text>
+      <path class="pipe" d="M196 60 H226 V80"/><path class="pipe-flow" data-flow="i1" d="M196 60 H226 V80"/>
+      <rect class="tank" x="186" y="80" width="80" height="95"/><rect id="t101" class="level" x="187" y="174" width="78" height="0"/>
+      <text x="226" y="190" class="lbl" text-anchor="middle">Intake tank T-101</text><text id="lt101" x="226" y="132" class="val" text-anchor="middle">--%</text>
+      <path class="pipe" d="M266 150 H316"/><path class="pipe-flow" data-flow="i2" d="M266 150 H316"/><text x="293" y="141" class="lbl" text-anchor="middle">To F-201</text>
     </svg></div>
     <div class="gauges"><div class="gauge" data-gauge="PLC-001|LT-101|0|100|%"></div><div class="gauge" data-gauge="PLC-001|FT-101|0|160|m3/h"></div><div class="gauge" data-gauge="PLC-001|AT-101|0|25|NTU"></div></div>
     <div class="vals" id="v-PLC-001"></div><div class="ctl" id="k-PLC-001"></div>
   </div>
-  <div class="card"><h2>TREATMENT — PLC-002 <span><span class="mode" id="seq-badge">…</span> <span class="mode" id="m-PLC-002">…</span></span></h2>
-    <div class="pid"><svg class="pid-svg" viewBox="0 0 320 210">
-      <path class="pipe" d="M10 60 H40"/><path class="pipe-flow" data-flow="t1" d="M10 60 H40"/><text x="24" y="50" class="lbl" text-anchor="middle">from T-101</text>
+  <div class="card"><h2>Treatment, PLC-002 <span><span class="mode" id="seq-badge">Waiting</span> <span class="mode" id="m-PLC-002">Waiting</span></span></h2>
+    <div class="pid"><svg class="pid-svg" viewBox="0 0 320 210" role="img" aria-label="Treatment: pump P-202, filter F-201, dosing pump P-201 and contact tank T-201">
+      <path class="pipe" d="M10 60 H40"/><path class="pipe-flow" data-flow="t1" d="M10 60 H40"/><text x="10" y="34" class="lbl">From T-101</text>
       <g class="pump" id="p202"><circle class="body" cx="56" cy="60" r="16"/><g class="imp"><path d="M56 48 L56 72 M44 60 L68 60 M47.5 51.5 L64.5 68.5 M64.5 51.5 L47.5 68.5"/></g></g><text x="56" y="88" class="lbl" text-anchor="middle">P-202</text>
       <path class="pipe" d="M72 60 H110"/><path class="pipe-flow" data-flow="t1" d="M72 60 H110"/>
       <rect id="f201" class="filter" x="110" y="35" width="60" height="50" rx="4"/><text x="140" y="56" class="val" text-anchor="middle" style="font-size:10px">F-201</text><text id="pdt201" x="140" y="72" class="lbl" text-anchor="middle" style="fill:#fff">-- kPa</text>
       <path class="pipe" d="M170 60 H230"/><path class="pipe-flow" data-flow="t1" d="M170 60 H230"/>
-      <g class="pump" id="p201"><circle class="body" cx="200" cy="20" r="12"/><g class="imp"><path d="M200 11 L200 29 M191 20 L209 20"/></g></g><text x="222" y="24" class="lbl">Cl2 P-201</text>
+      <g class="pump" id="p201"><circle class="body" cx="200" cy="20" r="12"/><g class="imp"><path d="M200 11 L200 29 M191 20 L209 20"/></g></g><text x="222" y="24" class="lbl">P-201 dosing</text>
       <path class="pipe" d="M200 32 V60" style="stroke-width:3"/><path class="pipe-flow chem" data-flow="t2" d="M200 32 V60"/>
       <rect class="tank" x="230" y="40" width="80" height="125"/><rect id="t201" class="level" x="231" y="164" width="78" height="0"/>
-      <text x="270" y="181" class="lbl" text-anchor="middle">T-201 CONTACT TANK</text><text id="at201" x="270" y="98" class="val" text-anchor="middle">-- mg/L</text><text id="at202" x="270" y="114" class="lbl" text-anchor="middle">pH --</text>
+      <text x="270" y="181" class="lbl" text-anchor="middle">Contact tank T-201</text><text id="at201" x="270" y="98" class="val" text-anchor="middle">-- mg/L</text><text id="at202" x="270" y="114" class="lbl" text-anchor="middle">pH --</text>
     </svg></div>
     <div class="gauges"><div class="gauge" data-gauge="PLC-002|AT-201|0|4|mg/L"></div><div class="gauge" data-gauge="PLC-002|FT-201|0|200|m3/h"></div><div class="gauge" data-gauge="PLC-002|PDT-201|0|80|kPa"></div></div>
     <div class="vals" id="v-PLC-002"></div><div class="ctl" id="k-PLC-002"></div>
   </div>
-  <div class="card"><h2>DISTRIBUTION — PLC-003 <span class="mode" id="m-PLC-003">…</span></h2>
-    <div class="pid"><svg class="pid-svg" viewBox="0 0 320 210">
-      <path class="pipe" d="M10 60 H40"/><path class="pipe-flow" data-flow="d1" d="M10 60 H40"/><text x="24" y="50" class="lbl" text-anchor="middle">from T-201</text>
+  <div class="card"><h2>Distribution, PLC-003 <span class="mode" id="m-PLC-003">Waiting</span></h2>
+    <div class="pid"><svg class="pid-svg" viewBox="0 0 320 210" role="img" aria-label="Distribution: clearwell T-301, pumps P-301 and P-302 and the network pressure">
+      <path class="pipe" d="M10 60 H40"/><path class="pipe-flow" data-flow="d1" d="M10 60 H40"/><text x="10" y="30" class="lbl">From T-201</text>
       <rect class="tank" x="40" y="40" width="80" height="125"/><rect id="t301" class="level" x="41" y="164" width="78" height="0"/>
-      <text x="80" y="181" class="lbl" text-anchor="middle">T-301 CLEARWELL</text><text id="lt301" x="80" y="98" class="val" text-anchor="middle">--%</text>
+      <text x="80" y="181" class="lbl" text-anchor="middle">Clearwell T-301</text><text id="lt301" x="80" y="98" class="val" text-anchor="middle">--%</text>
       <path class="pipe" d="M120 150 H160 V50 H176 M160 110 H176"/>
       <path class="pipe-flow" data-flow="d2" d="M120 150 H160 V50 H176"/><path class="pipe-flow" data-flow="d3" d="M160 110 H176"/>
       <g class="pump" id="p301"><circle class="body" cx="192" cy="50" r="16"/><g class="imp"><path d="M192 38 L192 62 M180 50 L204 50 M183.5 41.5 L200.5 58.5 M200.5 41.5 L183.5 58.5"/></g></g><text x="192" y="30" class="lbl" text-anchor="middle">P-301</text>
       <g class="pump" id="p302"><circle class="body" cx="192" cy="110" r="16"/><g class="imp"><path d="M192 98 L192 122 M180 110 L204 110 M183.5 101.5 L200.5 118.5 M200.5 101.5 L183.5 118.5"/></g></g><text x="192" y="140" class="lbl" text-anchor="middle">P-302</text>
-      <path class="pipe" d="M208 50 H240 V110 H208 M240 80 H300"/><path class="pipe-flow" data-flow="d2" d="M208 50 H240 V80 H300"/><path class="pipe-flow" data-flow="d3" d="M208 110 H240 V80"/>
-      <text x="270" y="70" class="lbl" text-anchor="middle">PT-301</text><text id="pt301" x="270" y="100" class="val" text-anchor="middle">-- bar</text><text x="270" y="130" class="lbl" text-anchor="middle">NETWORK</text>
+      <path class="pipe" d="M208 50 H240 V110 H208 M240 80 H316"/><path class="pipe-flow" data-flow="d2" d="M208 50 H240 V80 H316"/><path class="pipe-flow" data-flow="d3" d="M208 110 H240 V80"/>
+      <text x="279" y="70" class="lbl" text-anchor="middle">PT-301</text><text id="pt301" x="279" y="101" class="val" text-anchor="middle">-- bar</text><text x="279" y="120" class="lbl" text-anchor="middle">Network</text>
     </svg></div>
     <div class="gauges"><div class="gauge" data-gauge="PLC-003|PT-301|0|6|bar"></div><div class="gauge" data-gauge="PLC-003|LT-301|0|100|%"></div><div class="gauge" data-gauge="PLC-003|FT-301|0|230|m3/h"></div></div>
     <div class="vals" id="v-PLC-003"></div><div class="ctl" id="k-PLC-003"></div>
   </div>
-  <div class="card" id="alarms"><h2>ALARMS &amp; INTERLOCKS <span class="mode" id="alarmCount"></span></h2><ul id="alarmlist"></ul></div>
-  <div class="card" id="trend" style="grid-column:1/-1"><h2>TREND <span class="mode">LT-101 level % · AT-201 chlorine mg/L ×20 · PT-301 pressure bar ×20</span></h2><canvas id="tr" width="1200" height="190"></canvas></div>
+  <div class="card" id="alarms"><h2>Alarms and interlocks <span class="mode" id="alarmCount"></span></h2><ul id="alarmlist"></ul></div>
+  <div class="card" id="trend"><h2>The last ten minutes <span class="hint">Chlorine and pressure are drawn 20 times larger to share the scale</span></h2><canvas id="tr" role="img" aria-label="Level, chlorine and pressure over the last ten minutes"></canvas><p class="legend"><span><i style="background:#5fb2e0"></i>Level LT-101</span><span><i style="background:#e9b04f"></i>Chlorine AT-201</span><span><i style="background:#22c98b"></i>Pressure PT-301</span></p></div>
 </main>
 
 <div class="page screen" id="s-alarms">
-  <div class="card"><h2>ALARM SUMMARY <span><button id="ackAll" class="primary">Acknowledge all</button></span></h2><div id="alarmTable"></div></div>
-  <div class="card"><h2>ALARM HISTORY <span class="mode">most recent first</span></h2><div id="alarmHistory"></div></div>
+  <div class="card"><h2>Alarms <span><button id="ackAll" class="primary">Acknowledge all</button></span></h2><div id="alarmTable"></div></div>
+  <div class="card"><h2>History <span class="hint">Newest first</span></h2><div id="alarmHistory"></div></div>
 </div>
 
 <div class="page screen" id="s-trends">
-  <div class="card"><h2>TRENDS <span><select id="trPlc"><option>PLC-001</option><option>PLC-002</option><option>PLC-003</option></select> <select id="trRange"><option value="300">5 min</option><option value="900" selected>15 min</option><option value="1800">30 min</option></select></span></h2>
-    <div class="tagpick" id="tagpick"></div><canvas class="trend" id="trendBig" width="1400" height="300"></canvas><div class="kv" id="trendStats"></div></div>
+  <div class="card"><h2>Trends <span><select id="trPlc"><option>PLC-001</option><option>PLC-002</option><option>PLC-003</option></select> <select id="trRange"><option value="300">5 min</option><option value="900" selected>15 min</option><option value="1800">30 min</option></select></span></h2>
+    <div class="tagpick" id="tagpick"></div><canvas class="trend" id="trendBig" role="img" aria-label="The chosen tags over the chosen time"></canvas><div class="kv" id="trendStats"></div></div>
 </div>
 
 <div class="page screen" id="s-control">
-  <div class="card"><h2>PLANT SEQUENCE — PLC-002 <span class="mode" id="seq-badge2">…</span></h2>
-    <div class="seq"><div class="st" data-st="0">0 STOPPED</div><span class="arrow">→</span><div class="st" data-st="1">1 WAIT UPSTREAM</div><span class="arrow">→</span><div class="st" data-st="2">2 FILLING</div><span class="arrow">→</span><div class="st" data-st="3">3 RUNNING</div><span class="arrow">→</span><div class="st" data-st="4">4 STOPPING</div><div class="st" data-st="5">5 HELD</div></div>
-    <div class="ctl"><div class="row"><button class="big primary" id="plantStart">▶ Start plant</button><button class="big danger" id="plantStop">■ Stop plant</button><button class="big" id="resetAll">↺ Reset interlocks (all PLCs)</button><span id="ctlNote" style="color:var(--muted);font-size:.74rem"></span></div></div>
+  <div class="card"><h2>Plant sequence, PLC-002 <span class="mode" id="seq-badge2">Waiting</span></h2>
+    <div class="seq"><div class="st" data-st="0">Stopped</div><div class="st" data-st="1">Waiting for water</div><div class="st" data-st="2">Filling</div><div class="st" data-st="3">Running</div><div class="st" data-st="4">Stopping</div><div class="st" data-st="5">Held</div></div>
+    <div class="ctl"><div class="row"><button class="big primary" id="plantStart">Start the plant</button><button class="big danger" id="plantStop">Stop the plant</button><button class="big" id="resetAll">Reset the interlocks</button><span id="ctlNote" class="hint"></span></div></div>
   </div>
-  <div class="card"><h2>INTERLOCKS &amp; MODES</h2><div class="kv" id="ilk"></div></div>
-  <div class="card"><h2>CONTROL LOOPS</h2><div class="kv" id="loops"></div></div>
+  <div class="card"><h2>Interlocks and modes</h2><div class="kv" id="ilk"></div></div>
+  <div class="card"><h2>Control loops</h2><div class="kv" id="loops"></div></div>
 </div>
-<footer><a href="index.html" style="color:#38BDF8">← 0xPlant console demo</a> · 0xPlant Water Works · simulated plant for the 0xPlant lab · operator writes go through the 0xPlant protective conduits · a rejected write is shown with the Modbus exception the conduit returned</footer>
+<footer><a href="console.html">Open the console</a> or go back to <a href="./">the lab</a>. This is a simulated plant. What an operator changes goes through the 0xPlant conduits, and a write they refuse is shown with the Modbus exception they returned.</footer>
 <div id="toast"></div>
 <script src="plantsim.js"></script>
 <script src="hmi-demo-data.js"></script>
@@ -177,33 +168,33 @@ const ALARMS={
  'PLC-001':[['LAHH_TRIP','T-101 level high-high interlock','trip'],['TURB_HIGH','Raw water turbidity high','alarm'],['LALL_ALARM','T-101 level low-low','alarm']],
  'PLC-002':[['AAHH_TRIP','Chlorine residual high-high interlock','trip'],['AALL_ALARM','Chlorine residual low','alarm'],['DP_HIGH','Filter F-201 dP high','alarm'],['CLEARWELL_HOLD','Transfer held: clearwell high','alarm']],
  'PLC-003':[['LALL_TRIP','Clearwell low-low interlock','trip'],['PAHH_TRIP','Network pressure high-high interlock','trip'],['PALL_ALARM','Network pressure low','alarm']]};
-const SEQ=['STOPPED','WAIT UPSTREAM','FILLING','RUNNING','STOPPING','HELD'];
+const SEQ=['Stopped','Waiting for water','Filling','Running','Stopping','Held'];
 const hist=[];let built={},latest={},me={role:'viewer'},screen='overview',trendTags={'PLC-001':['LT-101','FT-101'],'PLC-002':['AT-201','FT-201','SC-201'],'PLC-003':['PT-301','LT-301','FT-301']};
 const DEMO=window.HMI_DEMO||null;
 const $=id=>document.getElementById(id);
 function toast(msg,cls){const t=$('toast');t.textContent=msg;t.className=cls;t.style.display='block';clearTimeout(t._h);t._h=setTimeout(()=>t.style.display='none',4500);}
 async function api(path,body){if(DEMO)return DEMO.api(path,body);const r=await fetch(path,body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{});const j=await r.json();if(r.status===401){showLogin();throw new Error('login required');}return j;}
-async function write(plc,tag,value){try{const j=await api('/api/write',{plc,tag,value});if(j.ok)toast(`${plc} ${tag} ← ${value}`,'ok');else toast(`${plc} ${tag}: ${j.error}`,'err');}catch(e){toast(e.message,'err');}}
+async function write(plc,tag,value){try{const j=await api('/api/write',{plc,tag,value});if(j.ok)toast(`${plc} ${tag} set to ${value}`,'ok');else toast(`${plc} ${tag}: ${j.error}`,'err');}catch(e){toast(e.message,'err');}}
 function can(access){const rank={viewer:0,operator:1,supervisor:2};return rank[me.role]>=(access==='supervisor'?2:1);}
-function buildControls(plc,tags){const k=$('k-'+plc);const c=CTL[plc];let h=`<div class="row"><label>Control mode</label><button data-mode="1">AUTO</button><button data-mode="0">MANUAL</button></div>`;
+function buildControls(plc,tags){const k=$('k-'+plc);const c=CTL[plc];let h=`<div class="row"><label>Control mode</label><button data-mode="1">Automatic</button><button data-mode="0">Manual</button></div>`;
  for(const [tag,label] of c.sp)h+=`<div class="row"><label>${label}</label><input data-sp="${tag}" value="${fmt(tags[tag],2)}"><button data-apply="${tag}">Apply</button></div>`;
  h+='<div class="row">'+c.btn.map(b=>`<button data-btn="${b[0]}" data-kind="${b[2]}" class="${b[3]}">${b[1]}</button>`).join('')+'</div>';k.innerHTML=h;
  k.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>write(plc,'AUTO_MODE',+b.dataset.mode));
  k.querySelectorAll('[data-apply]').forEach(b=>b.onclick=()=>write(plc,b.dataset.apply,parseFloat(k.querySelector(`[data-sp="${b.dataset.apply}"]`).value)));
  k.querySelectorAll('[data-sp]').forEach(i=>i.addEventListener('keydown',e=>{if(e.key==='Enter')write(plc,i.dataset.sp,parseFloat(i.value));}));
  k.querySelectorAll('[data-btn]').forEach(b=>b.onclick=()=>{const cur=(latest[plc]||{})[b.dataset.btn]||0;write(plc,b.dataset.btn,b.dataset.kind==='toggle'?(cur?0:1):1);});built[plc]=true;}
-function gauge(el,v,lo,hi,unit,name){const pct=Math.max(0,Math.min(1,((v??lo)-lo)/(hi-lo)));const r=44,cx=55,cy=56;const x=cx+r*Math.cos(Math.PI-Math.PI*pct),y=cy-r*Math.sin(Math.PI*pct);const big=pct>0.5?1:0;
- el.innerHTML=`<svg viewBox="0 0 110 64"><path d="M11 56 A44 44 0 0 1 99 56" stroke="#243352" stroke-width="8" fill="none" stroke-linecap="round"/><path d="M11 56 A44 44 0 ${big} 1 ${x.toFixed(1)} ${y.toFixed(1)}" stroke="${pct>0.9||pct<0.05?'#EF4444':'#38BDF8'}" stroke-width="8" fill="none" stroke-linecap="round"/></svg><div class="g-val">${fmt(v,unit==='mg/L'||unit==='bar'?2:unit==='%'||unit==='NTU'||unit==='kPa'?1:0)}</div><div class="g-lbl">${name} ${unit}</div>`;}
+function gauge(el,v,lo,hi,unit,name){const pct=Math.max(0,Math.min(1,((v??lo)-lo)/(hi-lo)));const r=44,cx=55,cy=56;const x=cx+r*Math.cos(Math.PI-Math.PI*pct),y=cy-r*Math.sin(Math.PI*pct);
+ el.innerHTML=`<svg viewBox="0 0 110 64" aria-hidden="true"><path d="M11 56 A44 44 0 0 1 99 56" stroke="#29413a" stroke-width="8" fill="none" stroke-linecap="round"/><path d="M11 56 A44 44 0 0 1 ${x.toFixed(1)} ${y.toFixed(1)}" stroke="${pct>0.9||pct<0.05?'#ff8a7a':'#5fb2e0'}" stroke-width="8" fill="none" stroke-linecap="round"/></svg><div class="g-val">${fmt(v,unit==='mg/L'||unit==='bar'?2:unit==='%'||unit==='NTU'||unit==='kPa'?1:0)}</div><div class="g-lbl">${name} ${unit}</div>`;}
 function render(s){const links=[];
  for(const [plc,st] of Object.entries(s.plcs)){const t=st.tags||{};latest[plc]=t;links.push(`<span><i class="dot ${st.online?'on':''}"></i>${plc}</span>`);
   if(!VIEW[plc]||!$('m-'+plc))continue;
   if(!built[plc]&&st.online)buildControls(plc,t);
-  const m=$('m-'+plc);if(st.online){m.textContent=t.AUTO_ACTIVE?'AUTO':'MANUAL';m.className='mode '+(t.AUTO_ACTIVE?'auto':'man');}else{m.textContent='OFFLINE';m.className='mode';}
+  const m=$('m-'+plc);if(st.online){m.textContent=t.AUTO_ACTIVE?'Automatic':'Manual';m.className='mode '+(t.AUTO_ACTIVE?'auto':'man');}else{m.textContent='Offline';m.className='mode';}
   const k=$('k-'+plc);k.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('sel',!!t.AUTO_ACTIVE===(b.dataset.mode==='1')));
   k.querySelectorAll('[data-btn][data-kind="toggle"]').forEach(b=>b.classList.toggle('sel',!!t[b.dataset.btn]));
   k.querySelectorAll('button,input').forEach(b=>b.disabled=!can('operator'));
   const v=$('v-'+plc);v.innerHTML=VIEW[plc].map(([n,d])=>{const def=(st.tag_defs||[]).find(x=>x.name===n)||{};return `<div title="${def.desc||''}"><span>${n}</span><b>${fmt(t[n],d)} ${def.unit||''}</b></div>`}).join('');
-  if(!st.online)v.innerHTML=`<div style="color:#FCA5A5">${st.error||'offline'}</div>`;
+  if(!st.online)v.innerHTML=`<div style="color:var(--bad)">${st.error||'offline'}</div>`;
  }
  $('links').innerHTML=links.join('');
  const t1=latest['PLC-001']||{},t2=latest['PLC-002']||{},t3=latest['PLC-003']||{};
@@ -216,39 +207,42 @@ function render(s){const links=[];
  const flows={i1:t1['FT-101']>1,i2:t1['FT-201-R']>1,t1:t2['FT-201']>1,t2:t2.DOSING_RUNNING,d1:t3['FT-201-R']>1,d2:t3.P301_RUNNING,d3:t3.P302_RUNNING};
  document.querySelectorAll('.pipe-flow').forEach(p=>p.classList.toggle('on',!!flows[p.dataset.flow]));
  document.querySelectorAll('.gauge[data-gauge]').forEach(g=>{const [plc,tag,lo,hi,unit]=g.dataset.gauge.split('|');gauge(g,(latest[plc]||{})[tag],+lo,+hi,unit,tag);});
- const seq=t2.SEQ_STEP;for(const id of ['seq-badge','seq-badge2']){const e=$(id);e.textContent=seq==null?'…':SEQ[seq]||seq;e.className='mode '+(seq===3?'auto':seq===0?'':'man');}
+ const seq=t2.SEQ_STEP;for(const id of ['seq-badge','seq-badge2']){const e=$(id);e.textContent=seq==null?'Waiting':SEQ[seq]||seq;e.className='mode '+(seq===3?'auto':seq===0?'':'man');}
  document.querySelectorAll('.seq .st').forEach(el=>el.classList.toggle('on',+el.dataset.st===seq));
- const al=[],trips=[];for(const [plc,list] of Object.entries(ALARMS))for(const [tag,txt,cls] of list)if((latest[plc]||{})[tag]){al.push(`<li class="${cls}">${plc} · ${txt}</li>`);if(cls==='trip')trips.push(`${plc} ${txt}`);}
- for(const [plc,st] of Object.entries(s.plcs))if(!st.online){al.push(`<li class="trip">${plc} · communication lost (${st.error||''})</li>`);trips.push(`${plc} offline`);}
+ const al=[],trips=[];for(const [plc,list] of Object.entries(ALARMS))for(const [tag,txt,cls] of list)if((latest[plc]||{})[tag]){al.push(`<li class="${cls}">${plc}: ${txt}</li>`);if(cls==='trip')trips.push(`${plc} ${txt}`);}
+ for(const [plc,st] of Object.entries(s.plcs))if(!st.online){al.push(`<li class="trip">${plc}: communication lost${st.error?` (${st.error})`:''}</li>`);trips.push(`${plc} offline`);}
  $('alarmlist').innerHTML=al.length?al.join(''):'<li class="none">No active alarms</li>';
- const ac=$('alarmCount');ac.textContent=al.length?`${al.length} active`:'clear';ac.className='mode '+(al.length?'man':'auto');
+ const ac=$('alarmCount');ac.textContent=al.length?`${al.length} active`:'None active';ac.className='mode '+(al.length?'man':'auto');
  const un=(s.alarm_summary||{}).unacked||0;$('nAlarms').textContent=un||'';
- $('banner').classList.toggle('on',trips.length>0);$('bannerText').textContent=trips.join(' · ');
+ $('banner').classList.toggle('on',trips.length>0);$('bannerText').textContent=trips.join(', ');
  hist.push([t1['LT-101']||0,(t2['AT-201']||0)*20,(t3['PT-301']||0)*20]);if(hist.length>600)hist.shift();drawTrend();
- $('plantStart').disabled=$('plantStop').disabled=$('resetAll').disabled=!can('supervisor');$('ctlNote').textContent=can('supervisor')?'':'supervisor role required for sequence and reset commands';
- $('ilk').innerHTML=[['PLC-001','LAHH_TRIP','Intake tank high-high'],['PLC-002','AAHH_TRIP','Chlorine high-high'],['PLC-003','LALL_TRIP','Clearwell low-low'],['PLC-003','PAHH_TRIP','Pressure high-high']].map(([p,tag,txt])=>`<div><b>${p} · ${txt}</b>${(latest[p]||{})[tag]?'<span class="badge b-trip">TRIPPED</span>':'<span class="badge b-ok">healthy</span>'}</div>`).join('')+['PLC-001','PLC-002','PLC-003'].map(p=>`<div><b>${p} mode</b>${(latest[p]||{}).AUTO_ACTIVE?'<span class="badge b-ok">AUTO</span>':'<span class="badge b-alarm">MANUAL</span>'}</div>`).join('');
- $('loops').innerHTML=[['Intake level control','PLC-001',`SP ${fmt(t1.LEVEL_START_SP,0)}–${fmt(t1.LEVEL_STOP_SP,0)} % · PV ${fmt(t1['LT-101'],1)} % · pump ${fmt(t1['SC-101'],0)} %`],['Chlorine residual PI','PLC-002',`SP ${fmt(t2.CL2_SP,2)} mg/L · PV ${fmt(t2['AT-201'],2)} mg/L · stroke ${fmt(t2['SC-201'],0)} % · Kp ${fmt(t2.PI_KP,2)} Ti ${fmt(t2.PI_TI,0)} s`],['Network pressure PI','PLC-003',`SP ${fmt(t3.PRESSURE_SP,2)} bar · PV ${fmt(t3['PT-301'],2)} bar · P-301 ${fmt(t3['SC-301'],0)} % · P-302 ${fmt(t3['SC-302'],0)} %`],['Filter backwash','PLC-002',`dP ${fmt(t2['PDT-201'],1)} kPa · trigger ${fmt(t2.BACKWASH_DP_SP,0)} kPa · ${t2.BACKWASH_ACTIVE?'BACKWASHING':'filtering'}`]].map(([n,p,txt])=>`<div><b>${n} · ${p}</b>${txt}</div>`).join('');}
-function drawTrend(){const c=$('tr'),g=c.getContext('2d');g.clearRect(0,0,c.width,c.height);const L=44,B=22,W=c.width-L-10,H=c.height-B-10;
- g.strokeStyle='#243352';g.fillStyle='#94A3B8';g.font='11px monospace';g.textAlign='right';for(let y=0;y<=100;y+=25){const yy=10+H-y/100*H;g.beginPath();g.moveTo(L,yy);g.lineTo(L+W,yy);g.stroke();g.fillText(y,L-6,yy+4);}
- g.textAlign='center';for(let i=0;i<=5;i++){const x=L+W*i/5;g.fillText(i===5?'now':`-${10-i*2} min`,x,c.height-6);}
- const cols=['#0EA5E9','#F59E0B','#22C55E'],names=['LT-101 %','AT-201 ×20','PT-301 ×20'];for(let k=0;k<3;k++){g.strokeStyle=cols[k];g.lineWidth=1.8;g.beginPath();hist.forEach((p,i)=>{const x=L+(i+(600-hist.length))/600*W,y=10+H-Math.max(0,Math.min(100,p[k]))/100*H;i?g.lineTo(x,y):g.moveTo(x,y);});g.stroke();g.fillStyle=cols[k];g.fillRect(L+10+k*130,14,14,3);g.fillStyle='#E2E8F0';g.textAlign='left';g.fillText(names[k],L+28+k*130,18);}}
+ $('plantStart').disabled=$('plantStop').disabled=$('resetAll').disabled=!can('supervisor');$('ctlNote').textContent=can('supervisor')?'':'Only a supervisor starts, stops or resets.';
+ $('ilk').innerHTML=[['PLC-001','LAHH_TRIP','Intake tank high-high'],['PLC-002','AAHH_TRIP','Chlorine high-high'],['PLC-003','LALL_TRIP','Clearwell low-low'],['PLC-003','PAHH_TRIP','Pressure high-high']].map(([p,tag,txt])=>`<div><b>${txt}, ${p}</b>${(latest[p]||{})[tag]?'<span class="badge b-trip">Tripped</span>':'<span class="badge b-ok">Healthy</span>'}</div>`).join('')+['PLC-001','PLC-002','PLC-003'].map(p=>`<div><b>${p} mode</b>${(latest[p]||{}).AUTO_ACTIVE?'<span class="badge b-ok">Automatic</span>':'<span class="badge b-alarm">Manual</span>'}</div>`).join('');
+ $('loops').innerHTML=[['Intake level control','PLC-001',`Keep between ${fmt(t1.LEVEL_START_SP,0)} and ${fmt(t1.LEVEL_STOP_SP,0)} %, now ${fmt(t1['LT-101'],1)} %, pump at ${fmt(t1['SC-101'],0)} %`],['Chlorine residual','PLC-002',`Setpoint ${fmt(t2.CL2_SP,2)} mg/L, now ${fmt(t2['AT-201'],2)} mg/L, dosing at ${fmt(t2['SC-201'],0)} %, Kp ${fmt(t2.PI_KP,2)}, Ti ${fmt(t2.PI_TI,0)} s`],['Network pressure','PLC-003',`Setpoint ${fmt(t3.PRESSURE_SP,2)} bar, now ${fmt(t3['PT-301'],2)} bar, P-301 at ${fmt(t3['SC-301'],0)} %, P-302 at ${fmt(t3['SC-302'],0)} %`],['Filter backwash','PLC-002',`Pressure drop ${fmt(t2['PDT-201'],1)} kPa, washes at ${fmt(t2.BACKWASH_DP_SP,0)} kPa, ${t2.BACKWASH_ACTIVE?'washing now':'filtering now'}`]].map(([n,p,txt])=>`<div><b>${n}, ${p}</b>${txt}</div>`).join('');}
+// Charts are drawn at the size they have on the screen, so the lettering keeps its shape on a phone.
+function paper(c){const s=getComputedStyle(c),w=c.clientWidth-parseFloat(s.paddingLeft)-parseFloat(s.paddingRight),h=c.clientHeight-parseFloat(s.paddingTop)-parseFloat(s.paddingBottom),r=window.devicePixelRatio||1;if(w<60)return null;
+ const W=Math.round(w*r),H=Math.round(h*r);if(c.width!==W||c.height!==H){c.width=W;c.height=H;}const g=c.getContext('2d');g.setTransform(r,0,0,r,0,0);g.clearRect(0,0,w,h);g.font='12px Alexandria, system-ui, sans-serif';return {g,w,h};}
+function drawTrend(){const p=paper($('tr'));if(!p)return;const g=p.g,L=36,B=24,W=p.w-L-16,H=p.h-B-10;
+ g.strokeStyle='#29413a';g.fillStyle='#a9bcb3';g.textAlign='right';for(let y=0;y<=100;y+=25){const yy=10+H-y/100*H;g.beginPath();g.moveTo(L,yy);g.lineTo(L+W,yy);g.stroke();g.fillText(y,L-6,yy+4);}
+ const n=p.w<520?2:5;for(let i=0;i<=n;i++){g.textAlign=i===n?'right':i?'center':'left';g.fillText(i===n?'now':`-${10-i*10/n} min`,i===n?L+W+8:L+W*i/n,p.h-5);}
+ for(let k=0;k<3;k++){g.strokeStyle=COLS[k];g.lineWidth=1.8;g.beginPath();hist.forEach((v,i)=>{const x=L+(i+(600-hist.length))/600*W,y=10+H-Math.max(0,Math.min(100,v[k]))/100*H;i?g.lineTo(x,y):g.moveTo(x,y);});g.stroke();}}
 // ---- alarms screen ----
 const when=ts=>new Date(ts*1000).toLocaleTimeString();
-async function renderAlarms(){const a=await api('/api/alarms');const rows=a.alarms.map(x=>`<tr class="${!x.acked?'unack':''} ${!x.active?'cleared':''}"><td><span class="badge ${x.class==='trip'?'b-trip':'b-alarm'}">${x.class}</span></td><td>${x.plc}</td><td>${x.text}</td><td>${x.active?'<span class="badge b-trip">ACTIVE</span>':'<span class="badge b-grey">CLEARED</span>'} ${x.acked?`<span class="badge b-ok">ACK ${x.ack_by||''}</span>`:'<span class="badge b-alarm">UNACK</span>'}</td><td class="mono">${when(x.first_ts)}</td><td class="mono">${when(x.last_ts)}</td><td>${x.count}</td><td>${!x.acked&&can('operator')?`<button data-ack="${x.plc}|${x.tag}">Ack</button>`:''}</td></tr>`).join('');
- $('alarmTable').innerHTML=rows?`<table><thead><tr><th>Class</th><th>PLC</th><th>Alarm</th><th>State</th><th>First</th><th>Last</th><th>Count</th><th></th></tr></thead><tbody>${rows}</tbody></table>`:'<p style="padding:14px;color:#86EFAC;font-family:var(--mono)">No alarms in the summary.</p>';
+async function renderAlarms(){const a=await api('/api/alarms');const rows=a.alarms.map(x=>`<tr class="${!x.acked?'unack':''} ${!x.active?'cleared':''}"><td><span class="badge ${x.class==='trip'?'b-trip':'b-alarm'}">${x.class==='trip'?'Interlock':'Alarm'}</span></td><td>${x.plc}</td><td>${x.text}</td><td>${x.active?'<span class="badge b-trip">Active</span>':'<span class="badge b-grey">Cleared</span>'} ${x.acked?`<span class="badge b-ok">Acknowledged${x.ack_by?` by ${x.ack_by}`:''}</span>`:'<span class="badge b-alarm">Not acknowledged</span>'}</td><td class="mono">${when(x.first_ts)}</td><td class="mono">${when(x.last_ts)}</td><td>${x.count}</td><td>${!x.acked&&can('operator')?`<button data-ack="${x.plc}|${x.tag}">Acknowledge</button>`:''}</td></tr>`).join('');
+ $('alarmTable').innerHTML=rows?`<div class="wide"><table><thead><tr><th>Class</th><th>PLC</th><th>Alarm</th><th>State</th><th>First</th><th>Last</th><th>Count</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`:'<p class="hint" style="padding:16px">No alarms.</p>';
  $('alarmTable').querySelectorAll('[data-ack]').forEach(b=>b.onclick=async()=>{const [plc,tag]=b.dataset.ack.split('|');await api('/api/alarms/ack',{plc,tag});renderAlarms();});
- $('alarmHistory').innerHTML=a.history.length?`<table><thead><tr><th>Time</th><th>Event</th><th>PLC</th><th>Alarm</th></tr></thead><tbody>${a.history.map(h=>`<tr><td class="mono">${when(h.ts)}</td><td><span class="badge ${h.event==='ACTIVE'?'b-trip':h.event==='CLEARED'?'b-grey':'b-ok'}">${h.event}</span></td><td>${h.plc}</td><td>${h.text}</td></tr>`).join('')}</tbody></table>`:'<p style="padding:14px;color:var(--muted)">No alarm transitions yet.</p>';
+ $('alarmHistory').innerHTML=a.history.length?`<div class="wide"><table><thead><tr><th>Time</th><th>Event</th><th>PLC</th><th>Alarm</th></tr></thead><tbody>${a.history.map(h=>`<tr><td class="mono">${when(h.ts)}</td><td><span class="badge ${h.event==='ACTIVE'?'b-trip':h.event==='CLEARED'?'b-grey':'b-ok'}">${h.event==='ACTIVE'?'Active':h.event==='CLEARED'?'Cleared':h.event.replace('ACK by','Acknowledged by')}</span></td><td>${h.plc}</td><td>${h.text}</td></tr>`).join('')}</tbody></table></div>`:'<p class="hint" style="padding:16px">Nothing yet.</p>';
  $('ackAll').disabled=!can('operator');}
 $('ackAll').onclick=async()=>{await api('/api/alarms/ack',{});renderAlarms();};
 // ---- trends screen ----
-const COLS=['#0EA5E9','#F59E0B','#22C55E','#A78BFA','#F472B6','#FB923C','#34D399','#60A5FA'];
+const COLS=['#5fb2e0','#e9b04f','#22c98b','#c9a7e8','#f0a3b8','#f0905a','#9fd8bf','#9ab8f0'];
 function buildTagPick(){const plc=$('trPlc').value;const st=(latestState||{plcs:{}}).plcs[plc]||{};const defs=(st.tag_defs||[]).filter(t=>t.table==='input'||(t.table==='holding'&&t.address>=100));
  $('tagpick').innerHTML=defs.map(t=>`<label class="${trendTags[plc].includes(t.name)?'on':''}" data-tag="${t.name}" title="${t.desc}">${t.name}</label>`).join('');
  $('tagpick').querySelectorAll('label').forEach(l=>l.onclick=()=>{const arr=trendTags[plc];const i=arr.indexOf(l.dataset.tag);if(i>=0)arr.splice(i,1);else if(arr.length<8)arr.push(l.dataset.tag);renderTrends();});}
-async function renderTrends(){const plc=$('trPlc').value;buildTagPick();const h=await api(`/api/history?plc=${plc}&tags=${trendTags[plc].join(',')}&seconds=${$('trRange').value}`);const c=$('trendBig'),g=c.getContext('2d');g.clearRect(0,0,c.width,c.height);const L=50,B=26,W=c.width-L-20,H=c.height-B-20;const now=Date.now()/1000,span=+h.seconds;
- g.strokeStyle='#243352';g.fillStyle='#94A3B8';g.font='11px monospace';g.textAlign='right';for(let k=0;k<=4;k++){const yy=10+H-k/4*H;g.beginPath();g.moveTo(L,yy);g.lineTo(L+W,yy);g.stroke();g.fillText(`${k*25}%`,L-6,yy+4);}
- g.textAlign='center';for(let i=0;i<=6;i++){g.fillText(i===6?'now':`-${Math.round(span*(6-i)/6/60)} min`,L+W*i/6,c.height-6);}
- const stats=[];Object.entries(h.series).forEach(([tag,pts],k)=>{if(!pts.length)return;const vs=pts.map(p=>p[1]);let lo=Math.min(...vs),hi=Math.max(...vs);if(hi-lo<1e-9){hi=lo+1;lo=lo-1;}const pad=(hi-lo)*.1;lo-=pad;hi+=pad;g.strokeStyle=COLS[k%COLS.length];g.lineWidth=1.8;g.beginPath();pts.forEach((p,i)=>{const x=L+W*(1-(now-p[0])/span),y=10+H-(p[1]-lo)/(hi-lo)*H;i?g.lineTo(x,y):g.moveTo(x,y);});g.stroke();stats.push(`<div><b style="color:${COLS[k%COLS.length]}">${tag}</b>now ${fmt(vs[vs.length-1],2)} · min ${fmt(Math.min(...vs),2)} · max ${fmt(Math.max(...vs),2)} · ${pts.length} samples</div>`);});
+async function renderTrends(){const plc=$('trPlc').value;buildTagPick();const h=await api(`/api/history?plc=${plc}&tags=${trendTags[plc].join(',')}&seconds=${$('trRange').value}`);const p=paper($('trendBig'));if(!p)return;const g=p.g,L=44,B=26,W=p.w-L-16,H=p.h-B-16;const now=Date.now()/1000,span=+h.seconds;
+ g.strokeStyle='#29413a';g.fillStyle='#a9bcb3';g.textAlign='right';for(let k=0;k<=4;k++){const yy=10+H-k/4*H;g.beginPath();g.moveTo(L,yy);g.lineTo(L+W,yy);g.stroke();g.fillText(`${k*25}%`,L-6,yy+4);}
+ const n=p.w<520?2:6;for(let i=0;i<=n;i++){g.textAlign=i===n?'right':i?'center':'left';g.fillText(i===n?'now':`-${+(span*(n-i)/n/60).toFixed(1)} min`,i===n?L+W+8:L+W*i/n,p.h-5);}
+ const stats=[];Object.entries(h.series).forEach(([tag,pts],k)=>{if(!pts.length)return;const vs=pts.map(p=>p[1]);let lo=Math.min(...vs),hi=Math.max(...vs);if(hi-lo<1e-9){hi=lo+1;lo=lo-1;}const pad=(hi-lo)*.1;lo-=pad;hi+=pad;g.strokeStyle=COLS[k%COLS.length];g.lineWidth=1.8;g.beginPath();pts.forEach((v,i)=>{const x=L+W*(1-(now-v[0])/span),y=10+H-(v[1]-lo)/(hi-lo)*H;i?g.lineTo(x,y):g.moveTo(x,y);});g.stroke();stats.push(`<div><b style="color:${COLS[k%COLS.length]}">${tag}</b>now ${fmt(vs[vs.length-1],2)}, lowest ${fmt(Math.min(...vs),2)}, highest ${fmt(Math.max(...vs),2)}</div>`);});
  $('trendStats').innerHTML=stats.join('')||'<div>Select tags to trend. Each series is scaled to its own range.</div>';}
 $('trPlc').onchange=renderTrends;$('trRange').onchange=renderTrends;
 // ---- plant control ----
@@ -257,17 +251,17 @@ $('resetAll').onclick=async()=>{for(const p of ['PLC-001','PLC-002','PLC-003'])a
 // ---- navigation / auth ----
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.remove('on'));b.classList.add('on');screen=b.dataset.screen;document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id==='s-'+screen));if(screen==='alarms')renderAlarms();if(screen==='trends')renderTrends();});
 function showLogin(){$('login').classList.add('on');}
-async function login(){$('le').textContent='';try{const j=await api('/api/login',{username:$('lu').value,password:$('lp').value});if(!j.ok)throw new Error(j.error||'login failed');me=j;$('login').classList.remove('on');$('who').innerHTML=`<b>${j.username}</b> · ${j.role}`;$('logout').style.display='';built={};}catch(e){$('le').textContent=e.message;}}
+async function login(){$('le').textContent='';try{const j=await api('/api/login',{username:$('lu').value,password:$('lp').value});if(!j.ok)throw new Error(j.error||'login failed');me=j;$('login').classList.remove('on');$('who').innerHTML=`<b>${j.username}</b>`;$('logout').style.display='';built={};}catch(e){$('le').textContent=e.message;}}
 $('lb').onclick=login;$('lp').addEventListener('keydown',e=>{if(e.key==='Enter')login();});
 $('logout').onclick=async()=>{await api('/api/logout',{});me={role:'viewer'};$('who').textContent='';$('logout').style.display='none';showLogin();};
 // ---- research demo controls (GitHub Pages: the plant runs in the browser) ----
-if(DEMO&&DEMO.fault){$('demoBar').classList.add('on');$('lnote').textContent='demo accounts: operator / Operator@2025 · supervisor / Supervisor@2025';
- $('demoBar').querySelectorAll('[data-fault]').forEach(b=>b.onclick=()=>{const f=JSON.parse(b.dataset.fault);DEMO.fault(f.plc,f);toast(`Injected ${f.type.replace('_',' ')}${f.tag?' on '+f.tag:''} at ${f.plc}${f.duration_s?' for '+f.duration_s+' s':''}`,'ok');});
- $('demoClear').onclick=()=>{for(const p of ['PLC-001','PLC-002','PLC-003'])DEMO.fault(p,{type:'clear'});toast('All injected faults cleared','ok');};
- $('demoSpeed').onchange=e=>{DEMO.setTimeScale(+e.target.value);toast(`Plant time scale ${e.target.value}×`,'ok');};}
+if(DEMO&&DEMO.fault){$('demoBar').classList.add('on');$('lnote').textContent='This is a demo. Sign in as operator with Operator@2025, or as supervisor with Supervisor@2025.';$('lu').value='supervisor';$('lp').value='Supervisor@2025';
+ $('demoBar').querySelectorAll('[data-fault]').forEach(b=>b.onclick=()=>{const f=JSON.parse(b.dataset.fault);DEMO.fault(f.plc,f);toast(`${b.textContent}: started, for ${f.duration_s} seconds`,'ok');});
+ $('demoClear').onclick=()=>{for(const p of ['PLC-001','PLC-002','PLC-003'])DEMO.fault(p,{type:'clear'});toast('All faults cleared','ok');};
+ $('demoSpeed').onchange=e=>{DEMO.setTimeScale(+e.target.value);toast(`The plant runs ${e.target.value} times faster than real time`,'ok');};}
 let latestState=null;
-async function tick(){try{const s=await api('/api/state');latestState=s;if(s.role){me={username:s.user,role:s.role};$('who').innerHTML=`<b>${s.user}</b> · ${s.role}`;}render(s);if(screen==='alarms')renderAlarms();if(screen==='trends'&&Date.now()%5000<1100)renderTrends();}catch(e){if(e.message!=='login required')$('links').innerHTML='<span><i class="dot"></i>HMI backend unreachable</span>';}}
-(async()=>{try{const m=await api('/api/me');if(m.login_required&&!m.authenticated)showLogin();else if(m.authenticated){me={username:m.username,role:m.role};$('who').innerHTML=`<b>${m.username}</b> · ${m.role}`;$('logout').style.display=m.login_required?'':'none';}}catch(e){}setInterval(tick,1000);tick();})();
+async function tick(){try{const s=await api('/api/state');latestState=s;if(s.role){me={username:s.user,role:s.role};$('who').innerHTML=`<b>${s.user}</b>`;}render(s);if(screen==='alarms')renderAlarms();if(screen==='trends'&&Date.now()%5000<1100)renderTrends();}catch(e){if(e.message!=='login required')$('links').innerHTML='<span><i class="dot"></i>HMI backend unreachable</span>';}}
+(async()=>{try{const m=await api('/api/me');if(m.login_required&&!m.authenticated)showLogin();else if(m.authenticated){me={username:m.username,role:m.role};$('who').innerHTML=`<b>${m.username}</b>`;$('logout').style.display=m.login_required?'':'none';}}catch(e){}setInterval(tick,1000);tick();})();
 </script>
 </body>
 </html>

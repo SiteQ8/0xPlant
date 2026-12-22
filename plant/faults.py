@@ -163,5 +163,5 @@ def start_fault_server(board: FaultBoard, host: str, port: int, plc_name: str, o
     httpd = ThreadingHTTPServer((host, port), Handler)
     httpd.daemon_threads = True
     threading.Thread(target=httpd.serve_forever, daemon=True, name=f"sim-control-{plc_name}").start()
-    log.info("%s simulation control (fault injection) on http://%s:%d — testbed instrumentation, not part of the plant", plc_name, host, port)
+    log.info("%s simulation control (fault injection) on http://%s:%d, a control of the testbed and not part of the plant", plc_name, host, port)
     return httpd

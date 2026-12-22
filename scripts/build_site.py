@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
-"""Build the GitHub Pages demo (docs/) from the real console and HMI code.
+"""Build the demo pages in docs/ from the real console and operator screen.
 
-Runs the local lab, generates a few realistic findings and captures the console
-API (inventory, events, alerts, changes, flows, policy, audit...). The site then
-runs the plant itself in the browser: the operator HMI is backed by the browser
-port of the PLC programs (plant/plantsim.js + plant/hmi_demo.js) and the console's
-process page and dashboard are fed by the same plant through a browser port of the
-integrity monitor (oxplant/ui_live.js), so faults injected on the page are detected
-live by the same rules the console applies to the real PLCs.
+Runs the local lab, makes a few findings happen and captures the console API (assets, events,
+alerts, changes, flows, policy, audit). On the site the plant itself runs in the browser: the
+operator screen is backed by the browser port of the PLC programs (plant/plantsim.js and
+plant/hmi_demo.js), and the console reads the same plant through a browser port of the integrity
+monitor (oxplant/ui_live.js), so a fault made on the page is caught by the same rules.
+
+Writes docs/console.html, docs/hmi.html, their scripts and docs/site-data.js. The front page,
+docs/index.html, is written by hand and left alone.
 """
 from __future__ import annotations
 
@@ -117,11 +118,20 @@ def tag_defs() -> dict:
     return {p.name: TagMap(list(PROGRAMS[p.program].tags) + status_tags()).describe() for p in cfg.hmi.plcs}
 
 
-DEMO_NOTE = ('    <p class="demo-note" style="margin:0 0 16px;padding:9px 14px;border:1px solid var(--border);border-left:3px solid var(--green);'
-             'background:var(--white);border-radius:10px;font-size:.8rem;line-height:1.5;color:var(--text2)"><strong>Demo data:</strong> '
-             'the assets, events and alerts shown here are hardcoded samples captured from a lab run, and the process values come from a '
-             'simulated plant running in your browser. They only show how the tool works, and every brand, domain and organisation in them '
-             'is fictional.</p>\n')
+DEMO_NOTE = ('    <p class="demo-note"><strong>Demo data.</strong> The assets, events and alerts are samples captured from a lab run, and the '
+             'process values come from a simulated plant running in your browser. Every brand, domain and organisation is made up.</p>\n')
+FONTS = '<link rel="stylesheet" href="fonts.css">\n</head>'
+
+
+def write_page(source: str, name: str, changes: list) -> None:
+    """Copies a page of the product into docs/ with the changes the demo needs; each one must be found exactly once."""
+    html = open(os.path.join(ROOT, source), encoding="utf-8").read()
+    for old, new in [("</head>", FONTS)] + changes:
+        if html.count(old) != 1:
+            raise SystemExit(f"{source}: expected once: {old!r}")
+        html = html.replace(old, new)
+    with open(os.path.join(DOCS, name), "w", encoding="utf-8") as fh:
+        fh.write(html)
 
 
 def assemble(data: dict, hmi: dict) -> None:
@@ -135,15 +145,16 @@ def assemble(data: dict, hmi: dict) -> None:
     shutil.copy(os.path.join(ROOT, "oxplant", "ui_live.js"), os.path.join(DOCS, "app-live.js"))
     shutil.copy(os.path.join(ROOT, "plant", "plantsim.js"), os.path.join(DOCS, "plantsim.js"))
     shutil.copy(os.path.join(ROOT, "plant", "hmi_demo.js"), os.path.join(DOCS, "hmi-demo.js"))
-    html = open(os.path.join(ROOT, "oxplant", "ui.html"), encoding="utf-8").read()
-    html = html.replace('<script src="/app.js"></script>', '<script src="demo-data.js"></script>\n<script src="plantsim.js"></script>\n<script src="app-live.js"></script>\n<script src="app.js"></script>')
-    html = html.replace("<title>0xPlant — ICS/OT Security Console</title>", "<title>0xPlant — ICS/OT Security Console (live demo)</title>")
-    html = html.replace('  <div class="content">\n', '  <div class="content">\n' + DEMO_NOTE, 1)
-    open(os.path.join(DOCS, "index.html"), "w", encoding="utf-8").write(html)
-    hmi_html = open(os.path.join(ROOT, "plant", "hmi.html"), encoding="utf-8").read()
-    hmi_html = hmi_html.replace("<script>\nconst fmt=", '<script src="plantsim.js"></script>\n<script src="hmi-demo-data.js"></script>\n<script src="hmi-demo.js"></script>\n<script>\nconst fmt=')
-    hmi_html = hmi_html.replace("<footer>0xPlant Water Works ·", '<footer><a href="index.html" style="color:#38BDF8">← 0xPlant console demo</a> · 0xPlant Water Works ·')
-    open(os.path.join(DOCS, "hmi.html"), "w", encoding="utf-8").write(hmi_html)
+    with open(os.path.join(DOCS, "site-data.js"), "w", encoding="utf-8") as fh:      # what the live plant on the front page needs
+        front = {"rules": data["rules"], "process": data["process"][:1], "invariants": data["invariants"], "events": [], "alerts": [], "changes": [], "assets": []}
+        fh.write("window.PLANT_DATA = " + json.dumps(front, separators=(",", ":")) + ";\n")
+    write_page(os.path.join("oxplant", "ui.html"), "console.html", [
+        ('<script src="/app.js"></script>', '<script src="demo-data.js"></script>\n<script src="plantsim.js"></script>\n<script src="app-live.js"></script>\n<script src="app.js"></script>'),
+        ("<title>0xPlant console</title>", "<title>0xPlant console, live demo</title>"),
+        ('  <div class="content">\n', '  <div class="content">\n' + DEMO_NOTE)])
+    write_page(os.path.join("plant", "hmi.html"), "hmi.html", [
+        ("<script>\nconst fmt=", '<script src="plantsim.js"></script>\n<script src="hmi-demo-data.js"></script>\n<script src="hmi-demo.js"></script>\n<script>\nconst fmt='),
+        ("<footer>", '<footer><a href="console.html">Open the console</a> or go back to <a href="./">the lab</a>. ')])
     open(os.path.join(DOCS, ".nojekyll"), "w").close()
     print(f"site written to {DOCS}: {len(data['events'])} events, {len(data['alerts'])} alerts, {len(data['process'])} process snapshots, {len(hmi['states'])} HMI frames captured, browser plant with {len(hmi['tag_defs'])} PLC programs")
 

@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "oxplant"
 version = "2.2.0"
-description = "0xPlant - open source ICS/OT security monitoring, protective conduits and a simulated water treatment plant"
+description = "A simulated water treatment plant and the conduits, monitoring and console that guard it"
 readme = "README.md"
 requires-python = ">=3.10"
 license = {text = "MIT"}

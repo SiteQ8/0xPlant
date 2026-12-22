@@ -1,205 +1,298 @@
-<!DOCTYPE html>
-<html lang="en" data-theme="light">
+<!doctype html>
+<html lang="ar" dir="rtl">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>0xPlant — ICS/OT Security Console (live demo)</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' rx='3' fill='%2310B981'/><text x='8' y='12' text-anchor='middle' font-size='7' fill='%23000' font-weight='bold'>0x</text></svg>">
-<link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600;700&family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet">
-<style>
-*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
-:root {
-  --sidebar:#0F172A; --sidebar2:#111C33; --sidebar-t:#94A3B8; --sidebar-h:#E2E8F0; --bg:#F1F5F9; --white:#FFFFFF; --border:#E2E8F0; --border2:#CBD5E1;
-  --text:#0F172A; --text2:#475569; --text3:#94A3B8; --green:#10B981; --green2:#059669; --green-bg:#ECFDF5; --green-border:#A7F3D0;
-  --red:#EF4444; --red-bg:#FEF2F2; --red-border:#FECACA; --amber:#F59E0B; --amber-bg:#FFFBEB; --amber-border:#FDE68A;
-  --blue:#3B82F6; --blue-bg:#EFF6FF; --blue-border:#BFDBFE; --purple:#8B5CF6; --cyan:#06B6D4;
-  --shadow:0 1px 2px rgba(15,23,42,.06), 0 8px 24px -12px rgba(15,23,42,.18); --radius:12px;
-  --mono:'Fira Code',ui-monospace,SFMono-Regular,Menlo,monospace; --sans:'Source Sans 3',system-ui,-apple-system,Segoe UI,sans-serif;
-}
-:root[data-theme="dark"] {
-  --bg:#0B1220; --white:#111A2E; --border:#1F2A44; --border2:#2B3A5C; --text:#E2E8F0; --text2:#A7B4C9; --text3:#64748B;
-  --green-bg:#0B2E24; --green-border:#14532D; --red-bg:#3B0F14; --red-border:#7F1D1D; --amber-bg:#3A2A08; --amber-border:#78350F; --blue-bg:#0E1F3E; --blue-border:#1E3A8A;
-  --shadow:0 1px 2px rgba(0,0,0,.4), 0 8px 24px -12px rgba(0,0,0,.6);
-}
-html { scroll-behavior: smooth; }
-body { font-family: var(--sans); background: var(--bg); color: var(--text); display: flex; min-height: 100vh; font-size: 14px; transition: background .2s, color .2s; }
-a { color: var(--green2); }
-/* ---------- login ---------- */
-.login-overlay { position: fixed; inset: 0; z-index: 10000; display: flex; align-items: center; justify-content: center; background: radial-gradient(1200px 600px at 20% 10%, #123c37 0%, #0F172A 45%, #060A14 100%); overflow: hidden; }
-.login-overlay::before { content: ""; position: absolute; inset: 0; background-image: linear-gradient(rgba(16,185,129,.07) 1px, transparent 1px), linear-gradient(90deg, rgba(16,185,129,.07) 1px, transparent 1px); background-size: 42px 42px; mask-image: radial-gradient(circle at 50% 50%, #000 20%, transparent 75%); }
-.login-overlay.off { display: none; }
-.login-card { position: relative; background: #FFFFFF; border-radius: 18px; padding: 40px; width: 440px; max-width: 92vw; box-shadow: 0 30px 80px rgba(0,0,0,.45); animation: rise .5s ease-out; color: #0F172A; }
-@keyframes rise { from { transform: translateY(14px); opacity: 0 } to { transform: none; opacity: 1 } }
-.login-card .logo { display: flex; align-items: center; gap: 12px; margin-bottom: 6px; }
-.login-card .logo i { width: 40px; height: 40px; border-radius: 10px; background: var(--green); color: #052e22; font-family: var(--mono); font-weight: 700; display: grid; place-items: center; font-size: .9rem; }
-.login-card h1 { font-family: var(--mono); font-size: 1.5rem; color: #059669; }
-.login-card .tagline { font-size: .82rem; color: #64748B; margin-bottom: 22px; }
-.login-card label { display: block; font-size: .74rem; font-weight: 600; color: #475569; margin: 12px 0 5px; text-transform: uppercase; letter-spacing: .5px; }
-.login-card input { width: 100%; padding: 11px 14px; border: 1.5px solid #E2E8F0; border-radius: 10px; font-family: var(--mono); font-size: .86rem; background: #F8FAFC; outline: none; color: #0F172A; transition: border .15s, box-shadow .15s; }
-.login-card input:focus { border-color: var(--green); box-shadow: 0 0 0 4px rgba(16,185,129,.15); }
-.login-card .btn { width: 100%; margin-top: 20px; padding: 12px; background: linear-gradient(135deg, #10B981, #059669); color: #fff; border: none; border-radius: 10px; font-weight: 700; cursor: pointer; font-size: .9rem; letter-spacing: .3px; transition: transform .1s, filter .15s; }
-.login-card .btn:hover { filter: brightness(1.05) } .login-card .btn:active { transform: scale(.99) }
-.login-card .err { color: var(--red); font-size: .76rem; text-align: center; margin-top: 10px; min-height: 16px; }
-.login-card .note { margin-top: 12px; font-size: .68rem; color: #94A3B8; font-family: var(--mono); line-height: 1.5; }
-/* ---------- shell ---------- */
-.app { display: none; width: 100%; } .app.on { display: flex; }
-.side { width: 244px; background: linear-gradient(180deg, var(--sidebar) 0%, var(--sidebar2) 100%); color: var(--sidebar-t); position: fixed; top: 0; left: 0; bottom: 0; display: flex; flex-direction: column; z-index: 100; overflow-y: auto; border-right: 1px solid #1E293B; }
-.side-brand { padding: 18px 18px 14px; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid #1E293B; }
-.side-brand i { width: 30px; height: 30px; border-radius: 8px; background: var(--green); color: #052e22; font-family: var(--mono); font-weight: 700; display: grid; place-items: center; font-size: .7rem; box-shadow: 0 0 0 4px rgba(16,185,129,.15); }
-.side-brand h2 { font-family: var(--mono); font-size: 1rem; color: #fff; letter-spacing: .3px; } .side-brand small { display: block; font-size: .6rem; color: #64748B; font-family: var(--mono); }
-.side-section { padding: 14px 14px 4px; font-family: var(--mono); font-size: .58rem; font-weight: 600; color: #475569; text-transform: uppercase; letter-spacing: 1.2px; }
-.side-item { display: flex; align-items: center; gap: 10px; padding: 8px 12px; margin: 1px 8px; border-radius: 8px; font-size: .84rem; cursor: pointer; color: var(--sidebar-t); transition: background .12s, color .12s; position: relative; }
-.side-item svg { width: 16px; height: 16px; opacity: .65; flex-shrink: 0; } .side-item span.lbl { flex: 1 }
-.side-item:hover { background: rgba(255,255,255,.05); color: var(--sidebar-h); } .side-item:hover svg { opacity: 1 }
-.side-item.active { background: rgba(16,185,129,.12); color: var(--green); font-weight: 600; } .side-item.active svg { opacity: 1 }
-.side-item.active::before { content: ""; position: absolute; left: -8px; top: 8px; bottom: 8px; width: 3px; border-radius: 2px; background: var(--green); }
-.side-item .cnt { font-family: var(--mono); font-size: .62rem; background: #1E293B; color: #CBD5E1; padding: 1px 7px; border-radius: 10px; min-width: 18px; text-align: center; }
-.side-item .cnt:empty { display: none } .side-item .cnt.red { background: var(--red); color: #fff; }
-.side-footer { margin-top: auto; padding: 14px 18px; border-top: 1px solid #1E293B; font-size: .68rem; color: #64748B; line-height: 1.6; } .side-footer a { color: var(--green); text-decoration: none; }
-.main-wrap { margin-left: 244px; flex: 1; min-width: 0; min-height: 100vh; }
-.topbar { background: var(--white); border-bottom: 1px solid var(--border); padding: 0 24px; height: 56px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 50; gap: 14px; }
-.topbar-title { font-weight: 700; font-size: 1.02rem; white-space: nowrap; }
-.topbar-right { display: flex; align-items: center; gap: 10px; }
-.search { display: flex; align-items: center; gap: 8px; background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 6px 12px; width: 300px; max-width: 34vw; }
-.search input { border: none; background: transparent; outline: none; width: 100%; font-size: .82rem; color: var(--text); font-family: var(--sans); } .search kbd { font-family: var(--mono); font-size: .6rem; color: var(--text3); border: 1px solid var(--border2); border-radius: 4px; padding: 1px 5px; }
-.badge-live { display: flex; align-items: center; gap: 6px; font-family: var(--mono); font-size: .68rem; padding: 5px 11px; border-radius: 20px; background: var(--green-bg); color: var(--green2); border: 1px solid var(--green-border); }
-.badge-live i { width: 7px; height: 7px; border-radius: 50%; background: var(--green); animation: pulse 1.6s infinite; } .badge-live.down { background: var(--red-bg); color: var(--red); border-color: var(--red-border); } .badge-live.down i { background: var(--red); animation: none }
-@keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(16,185,129,.5) } 70% { box-shadow: 0 0 0 7px rgba(16,185,129,0) } 100% { box-shadow: 0 0 0 0 rgba(16,185,129,0) } }
-.iconbtn { width: 34px; height: 34px; border-radius: 8px; border: 1px solid var(--border); background: var(--white); color: var(--text2); cursor: pointer; display: grid; place-items: center; } .iconbtn:hover { border-color: var(--green); color: var(--green2) } .iconbtn svg { width: 16px; height: 16px }
-.user-menu { padding: 7px 12px; border-radius: 8px; border: 1px solid var(--border); font-size: .78rem; color: var(--text2); cursor: pointer; background: var(--white); font-family: var(--mono); } .user-menu:hover { border-color: var(--red); color: var(--red) }
-.content { padding: 24px; max-width: 1600px; }
-.page { display: none; animation: fade .25s ease-out; } .page.active { display: block; }
-@keyframes fade { from { opacity: 0; transform: translateY(4px) } to { opacity: 1; transform: none } }
-.page-head { margin-bottom: 18px; display: flex; justify-content: space-between; align-items: flex-end; gap: 14px; flex-wrap: wrap; } .page-head h2 { font-size: 1.3rem; font-weight: 700; } .page-head p { font-size: .82rem; color: var(--text3); margin-top: 2px; }
-/* ---------- widgets ---------- */
-.metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px; margin-bottom: 18px; }
-.metric { background: var(--white); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px 16px 12px; box-shadow: var(--shadow); position: relative; overflow: hidden; transition: transform .15s; } .metric:hover { transform: translateY(-2px) }
-.metric-val { font-family: var(--mono); font-size: 1.7rem; font-weight: 700; line-height: 1.1; } .metric-label { font-size: .7rem; color: var(--text3); text-transform: uppercase; letter-spacing: .6px; margin-top: 4px; } .metric-change { font-size: .74rem; margin-top: 6px; color: var(--text2); }
-.metric canvas.spark { position: absolute; right: 10px; top: 12px; width: 90px; height: 34px; opacity: .9; }
-.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; } .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; } .grid21 { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; }
-.grid2 > *, .grid3 > *, .grid21 > * { min-width: 0; }
-@media (max-width: 1200px) { .grid2, .grid3, .grid21 { grid-template-columns: 1fr; } }
-.card { background: var(--white); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; margin-bottom: 16px; box-shadow: var(--shadow); }
-.card-title { font-weight: 700; font-size: .92rem; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; gap: 10px; } .card-title small { color: var(--text3); font-weight: 400; font-family: var(--mono); font-size: .68rem; }
-table { width: 100%; border-collapse: collapse; font-size: .8rem; }
-th { text-align: left; font-family: var(--mono); font-size: .62rem; text-transform: uppercase; letter-spacing: .5px; color: var(--text3); padding: 8px 10px; border-bottom: 1px solid var(--border); cursor: pointer; user-select: none; white-space: nowrap; } th:hover { color: var(--green2) } th.sorted::after { content: " ▾"; color: var(--green) } th.sorted.asc::after { content: " ▴" }
-td { padding: 8px 10px; border-bottom: 1px solid var(--border); vertical-align: top; } tr:last-child td { border-bottom: none; } tbody tr { transition: background .1s } tbody tr:hover { background: color-mix(in srgb, var(--green) 6%, transparent) } tbody tr.click { cursor: pointer }
-.mono { font-family: var(--mono); font-size: .74rem; } .muted { color: var(--text3) }
-.badge { display: inline-block; padding: 2px 8px; border-radius: 6px; font-family: var(--mono); font-size: .62rem; font-weight: 600; text-transform: uppercase; white-space: nowrap; }
-.b-green { background: var(--green-bg); color: var(--green2); border: 1px solid var(--green-border); } .b-red { background: var(--red-bg); color: var(--red); border: 1px solid var(--red-border); }
-.b-amber { background: var(--amber-bg); color: #B45309; border: 1px solid var(--amber-border); } .b-blue { background: var(--blue-bg); color: #2563EB; border: 1px solid var(--blue-border); } .b-grey { background: var(--bg); color: var(--text2); border: 1px solid var(--border); }
-.ev-item { display: flex; gap: 12px; padding: 10px 6px; border-bottom: 1px solid var(--border); border-radius: 8px; cursor: pointer; } .ev-item:hover { background: color-mix(in srgb, var(--green) 6%, transparent) } .ev-item:last-child { border-bottom: none; }
-.ev-dot { width: 9px; height: 9px; border-radius: 50%; margin-top: 6px; flex-shrink: 0; box-shadow: 0 0 0 3px color-mix(in srgb, currentColor 20%, transparent); } .ev-time { font-family: var(--mono); font-size: .66rem; color: var(--text3); } .ev-title { font-weight: 600; font-size: .82rem; } .ev-desc { font-size: .74rem; color: var(--text2); font-family: var(--mono); }
-.zone-bar { display: flex; align-items: center; gap: 14px; padding: 14px 16px; background: var(--white); border: 1px solid var(--border); border-radius: var(--radius); margin-bottom: 10px; box-shadow: var(--shadow); } .zone-color { width: 6px; height: 44px; border-radius: 3px; } .zone-name { font-weight: 700; font-size: .9rem; } .zone-info { font-size: .74rem; color: var(--text2); font-family: var(--mono); margin-top: 3px; line-height: 1.5; }
-.chip { display: inline-block; padding: 2px 8px; border-radius: 6px; background: var(--bg); border: 1px solid var(--border); font-family: var(--mono); font-size: .66rem; margin: 2px 2px 0 0; }
-.proto-item { background: var(--white); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; box-shadow: var(--shadow); } .proto-name { font-weight: 700; font-family: var(--mono); font-size: .95rem; } .proto-port { font-size: .72rem; color: var(--text3); font-family: var(--mono); } .proto-stat { font-size: .76rem; color: var(--text2); margin-top: 8px; }
-.bar { height: 6px; background: var(--bg); border-radius: 3px; overflow: hidden; margin-top: 8px; } .bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--green), var(--cyan)); border-radius: 3px; }
-button.act { padding: 5px 10px; border-radius: 7px; border: 1px solid var(--border); background: var(--white); color: var(--text); cursor: pointer; font-size: .72rem; margin-right: 4px; font-family: var(--sans); } button.act:hover { border-color: var(--green); color: var(--green2) } button.act.danger:hover { border-color: var(--red); color: var(--red) }
-.filters { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; } .filters select, .filters input { padding: 6px 10px; border: 1px solid var(--border); border-radius: 8px; font-size: .78rem; background: var(--white); color: var(--text); font-family: var(--sans); }
-.tagbar { display: inline-block; width: 90px; height: 6px; background: var(--bg); border-radius: 3px; vertical-align: middle; margin-right: 6px; position: relative; border: 1px solid var(--border); } .tagbar i { position: absolute; top: -3px; width: 3px; height: 10px; background: var(--green2); border-radius: 1px; } .tagbar.low i, .tagbar.high i { background: var(--red); }
-pre { font-family: var(--mono); font-size: .72rem; background: #0F172A; color: #E2E8F0; padding: 12px; border-radius: 8px; overflow-x: auto; white-space: pre-wrap; word-break: break-word; }
-.empty { color: var(--text3); font-size: .8rem; padding: 12px 0; }
-/* process tag cards */
-.tags { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
-.tagcard { border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; background: var(--bg); position: relative; }
-.tagcard.bad { border-color: var(--red-border); background: var(--red-bg) } .tagcard.drift { border-color: var(--amber-border); background: var(--amber-bg) }
-.tagcard .tn { font-family: var(--mono); font-size: .72rem; color: var(--text2); display: flex; justify-content: space-between; } .tagcard .tv { font-family: var(--mono); font-size: 1.25rem; font-weight: 700; margin: 2px 0; } .tagcard .tv small { font-size: .7rem; color: var(--text3); font-weight: 400; margin-left: 4px; }
-.tagcard canvas { width: 100%; height: 44px; display: block; } .tagcard .td { font-size: .68rem; color: var(--text3); margin-top: 2px; }
-/* topology */
-.topo { width: 100%; height: 520px; display: block; background: var(--bg); border-radius: 10px; border: 1px solid var(--border); }
-.topo text { font-family: var(--mono); } .topo .node { cursor: pointer } .topo .node:hover rect { stroke-width: 2.5 }
-.topo .flow { stroke-dasharray: 6 6; animation: dash 1.2s linear infinite; } @keyframes dash { to { stroke-dashoffset: -24 } }
-.topo .flow.blocked { stroke: var(--red) } .legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: .72rem; color: var(--text2); margin-top: 8px; } .legend i { display: inline-block; width: 22px; height: 3px; vertical-align: middle; margin-right: 5px; border-radius: 2px; }
-/* drawer */
-.drawer { position: fixed; top: 0; right: -520px; width: 500px; max-width: 94vw; height: 100vh; background: var(--white); border-left: 1px solid var(--border); box-shadow: -20px 0 50px rgba(0,0,0,.2); z-index: 900; transition: right .22s ease; display: flex; flex-direction: column; }
-.drawer.open { right: 0 } .drawer-head { padding: 16px 18px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; } .drawer-head h3 { font-size: .95rem } .drawer-body { padding: 16px 18px; overflow-y: auto; font-size: .82rem; }
-.drawer-body dl { display: grid; grid-template-columns: 130px 1fr; gap: 6px 10px; margin-bottom: 14px; } .drawer-body dt { color: var(--text3); font-family: var(--mono); font-size: .68rem; text-transform: uppercase; } .drawer-body dd { word-break: break-word }
-.scrim { position: fixed; inset: 0; background: rgba(2,6,23,.35); z-index: 800; display: none; } .scrim.on { display: block }
-#toast { position: fixed; right: 20px; bottom: 20px; padding: 12px 16px; border-radius: 10px; background: #0F172A; color: #fff; font-size: .82rem; display: none; z-index: 20000; box-shadow: 0 10px 30px rgba(0,0,0,.35); border-left: 4px solid var(--green); max-width: 420px; }
-#toast.crit { border-left-color: var(--red) }
-.donut-wrap { display: flex; align-items: center; gap: 18px; } .donut-wrap canvas { width: 130px; height: 130px } .donut-legend div { font-size: .78rem; margin: 4px 0; display: flex; gap: 8px; align-items: center } .donut-legend b { font-family: var(--mono) } .donut-legend i { width: 10px; height: 10px; border-radius: 3px; display: inline-block }
-canvas.chart { width: 100%; height: 170px; display: block; }
-/* dashboard widgets */
-svg.plant { width: 100%; height: auto; display: block; font-family: var(--mono); } svg.plant .node { cursor: pointer } svg.plant .node:hover rect { opacity: .35 }
-.pflow { stroke-dasharray: 5 7; animation: dash 1s linear infinite; }
-table.plain td { padding: 5px 4px; font-size: .78rem; } table.plain tr:last-child td { border-bottom: none }
-.zones-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; margin-bottom: 16px; }
-.zone-tile { background: var(--white); border: 1px solid var(--border); border-top: 4px solid var(--green); border-radius: var(--radius); padding: 12px 14px; box-shadow: var(--shadow); }
-.zt-name { font-weight: 700; font-size: .84rem; } .zt-row { display: flex; justify-content: space-between; align-items: center; font-size: .74rem; color: var(--text2); margin-top: 6px; font-family: var(--mono); } .zt-cond { margin-top: 8px; }
-table.heat th { text-align: center; font-size: .56rem; padding: 6px 4px; } table.heat th:first-child { text-align: left } table.heat td.cell { text-align: center; font-family: var(--mono); font-size: .72rem; border-left: 1px solid var(--border); } table.heat td { padding: 6px 6px }
-.card.research { border-color: var(--purple); background: color-mix(in srgb, var(--purple) 5%, var(--white)); } .card.research .card-title small { color: var(--purple) } .card.research button.act { margin-bottom: 4px }
-.kv { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 8px; } .kv div { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; font-size: .76rem } .kv b { display: block; font-family: var(--mono); font-size: .66rem; color: var(--text3); text-transform: uppercase; margin-bottom: 2px }
-@media (max-width: 900px) { .side { display: none } .main-wrap { margin-left: 0 } .search { display: none } }
-</style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b3b2e">
+<title>0xPlant، محطة مياه افتراضية للتدرب على حمايتها</title>
+<meta name="description" content="محطة مياه افتراضية فيها ثلاث وحدات تحكم تتحدث Modbus/TCP، ومعها قنوات تفحص كل طلب ولوحة تكشف العطل والعبث. A simulated water works with three Modbus/TCP controllers, conduits that inspect every request and a console that catches faults and tampering.">
+<meta property="og:title" content="0xPlant">
+<meta property="og:description" content="A simulated water works to practise defending, with the conduits and the console that guard it.">
+<meta property="og:url" content="https://0xplant.3li.info/">
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="site.css">
+<script>try{if(localStorage.getItem('0xplant-lang')==='en'){document.documentElement.lang='en';document.documentElement.dir='ltr'}}catch(e){}</script>
+<link rel="icon" type="image/svg+xml" href="about/mark.svg">
+<meta property="og:image" content="https://0xplant.3li.info/about/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="about/guide.css">
 </head>
 <body>
-<div class="login-overlay" id="loginOverlay">
-  <div class="login-card">
-    <div class="logo"><i>0x</i><h1>0xPlant</h1></div>
-    <div class="tagline">ICS/OT security console · sign in to continue</div>
-    <label>Username</label><input id="loginUser" autocomplete="username" placeholder="admin">
-    <label>Password</label><input id="loginPass" type="password" autocomplete="current-password" placeholder="••••••••">
-    <button class="btn" id="loginBtn">Sign in</button>
-    <div class="err" id="loginErr"></div>
-    <div class="note" id="loginNote">Sessions expire · accounts lock after 5 failed attempts · every login is audited</div>
-  </div>
-</div>
-<div class="app" id="appShell">
-<div class="side">
-  <div class="side-brand"><i>0x</i><div><h2>0xPlant</h2><small id="ver">console</small></div></div>
-  <div class="side-section">Overview</div>
-  <div class="side-item active" data-page="dashboard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span class="lbl">Dashboard</span></div>
-  <div class="side-section">Infrastructure</div>
-  <div class="side-item" data-page="inventory"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="18" rx="2"/><line x1="2" y1="9" x2="22" y2="9"/><line x1="12" y1="9" x2="12" y2="21"/></svg><span class="lbl">Inventory</span><span class="cnt" id="n-assets"></span></div>
-  <div class="side-item" data-page="topology"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="5" r="3"/><circle cx="5" cy="19" r="3"/><circle cx="19" cy="19" r="3"/><line x1="12" y1="8" x2="5" y2="16"/><line x1="12" y1="8" x2="19" y2="16"/></svg><span class="lbl">Topology</span></div>
-  <div class="side-item" data-page="protocols"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg><span class="lbl">Protocols</span></div>
-  <div class="side-item" data-page="zones"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/></svg><span class="lbl">Purdue Zones</span></div>
-  <div class="side-section">Operations</div>
-  <div class="side-item" data-page="process"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg><span class="lbl">Process Integrity</span><span class="cnt" id="n-process"></span></div>
-  <div class="side-item" data-page="events"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg><span class="lbl">Events</span></div>
-  <div class="side-item" data-page="changes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></svg><span class="lbl">Change Tracking</span><span class="cnt" id="n-changes"></span></div>
-  <div class="side-item" data-page="alerts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg><span class="lbl">Alerts</span><span class="cnt" id="n-alerts"></span></div>
-  <div class="side-section">Security</div>
-  <div class="side-item" data-page="policy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span class="lbl">Conduit Policy</span></div>
-  <div class="side-item" data-page="sensors"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="2"/><path d="M16.24 7.76a6 6 0 010 8.49m-8.48-.01a6 6 0 010-8.49m11.31-2.82a10 10 0 010 14.14m-14.14 0a10 10 0 010-14.14"/></svg><span class="lbl">Sensors</span></div>
-  <div class="side-item" data-page="audit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg><span class="lbl">Audit Log</span></div>
-  <div class="side-item" data-page="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 11-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 112.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg><span class="lbl">Settings</span></div>
-  <div class="side-footer"><a href="https://github.com/SiteQ8/0xPlant">GitHub</a> · <a href="https://github.com/SiteQ8">@SiteQ8</a><br>Ali AlEnezi · MIT License</div>
-</div>
-<div class="main-wrap">
-  <div class="topbar">
-    <div class="topbar-title" id="pageTitle">Dashboard</div>
-    <div class="search"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><input id="search" placeholder="Filter this page…"><kbd>/</kbd></div>
-    <div class="topbar-right">
-      <div class="badge-live" id="liveBadge"><i></i><span>connecting</span></div>
-      <button class="iconbtn" id="themeBtn" title="Toggle dark mode"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg></button>
-      <button class="user-menu" id="logoutBtn">…</button>
+<a class="skip" href="#main"><span data-l="ar" lang="ar">انتقل إلى المحتوى</span><span data-l="en" lang="en">Skip to the content</span></a>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="./"><svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#0f4a3a"/><circle cx="22.5" cy="32" r="9.6" fill="none" stroke="#fff" stroke-width="5"/><path d="M35 23.5 52 40.5v-17L35 40.5Z" fill="#22c98b"/></svg> 0xPlant</a>
+    <nav aria-label="Page">
+      <a href="#policy"><span data-l="ar" lang="ar">القنوات</span><span data-l="en" lang="en">Conduits</span></a>
+      <a href="#times"><span data-l="ar" lang="ar">أزمنة الكشف</span><span data-l="en" lang="en">Detection times</span></a>
+      <a href="#tries"><span data-l="ar" lang="ar">التجارب</span><span data-l="en" lang="en">Exercises</span></a>
+      <a href="#run"><span data-l="ar" lang="ar">التشغيل</span><span data-l="en" lang="en">Run it</span></a>
+    </nav>
+    <div class="side">
+      <a class="top-link sq-l" href="about/"><span data-l="ar" lang="ar">عن الأداة</span><span data-l="en" lang="en">About</span></a>
+      <button type="button" class="top-link sq-l" data-tour><span data-l="ar" lang="ar">جولة</span><span data-l="en" lang="en">Tour</span></button>
+      <a class="top-link code" href="https://github.com/SiteQ8/0xPlant">GitHub</a>
+      <button class="top-link" id="lang" type="button"><span data-l="ar" lang="en">English</span><span data-l="en" lang="ar">العربية</span></button>
     </div>
   </div>
-  <div class="content">
-    <p class="demo-note" style="margin:0 0 16px;padding:9px 14px;border:1px solid var(--border);border-left:3px solid var(--green);background:var(--white);border-radius:10px;font-size:.8rem;line-height:1.5;color:var(--text2)"><strong>Demo data:</strong> the assets, events and alerts shown here are hardcoded samples captured from a lab run, and the process values come from a simulated plant running in your browser. They only show how the tool works, and every brand, domain and organisation in them is fictional.</p>
-    <div class="page active" id="pg-dashboard"></div>
-    <div class="page" id="pg-inventory"></div>
-    <div class="page" id="pg-topology"></div>
-    <div class="page" id="pg-protocols"></div>
-    <div class="page" id="pg-zones"></div>
-    <div class="page" id="pg-process"></div>
-    <div class="page" id="pg-events"></div>
-    <div class="page" id="pg-changes"></div>
-    <div class="page" id="pg-alerts"></div>
-    <div class="page" id="pg-policy"></div>
-    <div class="page" id="pg-sensors"></div>
-    <div class="page" id="pg-audit"></div>
-    <div class="page" id="pg-settings"></div>
+</header>
+
+<main id="main">
+  <section class="deck">
+    <div class="wrap intro">
+      <h1><span data-l="ar" lang="ar">محطة مياه افتراضية تتدرب على حمايتها</span><span data-l="en" lang="en">A simulated water works to practise defending</span></h1>
+      <div>
+        <p class="lead"><span data-l="ar" lang="ar">ثلاث وحدات تحكم مبرمجة (PLC) تتحدث بروتوكول Modbus/TCP كما في المحطات الحقيقية، وأمام كل واحدة منها قناة تقرأ كل طلب وترفض ما لا تسمح به السياسة، وفوقها لوحة مراقبة تكشف العطل والعبث.</span><span data-l="en" lang="en">Three programmable controllers speak Modbus/TCP the way they do in a real plant. In front of each one a conduit reads every request and refuses what the policy does not allow, and a console above them catches faults and tampering.</span></p>
+        <p class="go"><a class="btn" href="console.html"><span data-l="ar" lang="ar">ادخل لوحة المراقبة</span><span data-l="en" lang="en">Open the console</span></a> <a class="btn line" href="hmi.html"><span data-l="ar" lang="ar">ادخل شاشة المشغل</span><span data-l="en" lang="en">Open the operator screen</span></a></p>
+      </div>
+    </div>
+
+    <div class="wrap plant" id="plant">
+      <div class="plant-head">
+        <h2><span data-l="ar" lang="ar">المحطة تعمل الآن في متصفحك</span><span data-l="en" lang="en">The plant is running in your browser</span></h2>
+        <p><span data-l="ar" lang="ar">هي محاكاة، وساعتها أسرع من ساعتك ستين مرة، فيظهر أثر كل عطل خلال ثوان.</span><span data-l="en" lang="en">It is a simulation, and its clock runs sixty times faster than yours, so a fault shows within seconds.</span></p>
+      </div>
+      <div class="stages">
+        <div class="stage" data-stage="PLC-001">
+          <h3><span data-l="ar" lang="ar">المأخذ</span><span data-l="en" lang="en">Intake</span> <span class="plc">PLC-001</span></h3>
+          <svg viewBox="0 0 400 248" role="img"></svg>
+          <div class="meter" data-meter="level" data-lo="8" data-hi="92" data-top="100">
+            <p><span><span data-l="ar" lang="ar">مستوى خزان المأخذ</span><span data-l="en" lang="en">Intake tank level</span></span> <b data-now></b></p>
+            <div class="scale"><i class="safe" style="inset-inline-start:8%;inline-size:84%"></i><i class="now"></i></div>
+            <p class="safe-text"><span data-l="ar" lang="ar">الآمن من 8 إلى 92%</span><span data-l="en" lang="en">Safe from 8 to 92%</span></p>
+          </div>
+        </div>
+        <div class="stage" data-stage="PLC-002">
+          <h3><span data-l="ar" lang="ar">المعالجة</span><span data-l="en" lang="en">Treatment</span> <span class="plc">PLC-002</span></h3>
+          <svg viewBox="0 0 400 248" role="img"></svg>
+          <div class="meter" data-meter="chlorine" data-lo="0.3" data-hi="3" data-top="4">
+            <p><span><span data-l="ar" lang="ar">الكلور في الماء</span><span data-l="en" lang="en">Chlorine in the water</span></span> <b data-now></b></p>
+            <div class="scale"><i class="safe" style="inset-inline-start:7.5%;inline-size:67.5%"></i><i class="now"></i></div>
+            <p class="safe-text"><span data-l="ar" lang="ar">الآمن من 0.3 إلى 3 ملغم/لتر</span><span data-l="en" lang="en">Safe from 0.3 to 3 mg/L</span></p>
+          </div>
+        </div>
+        <div class="stage" data-stage="PLC-003">
+          <h3><span data-l="ar" lang="ar">التوزيع</span><span data-l="en" lang="en">Distribution</span> <span class="plc">PLC-003</span></h3>
+          <svg viewBox="0 0 400 248" role="img"></svg>
+          <div class="meter" data-meter="pressure" data-lo="2.5" data-hi="5.5" data-top="8">
+            <p><span><span data-l="ar" lang="ar">ضغط الشبكة</span><span data-l="en" lang="en">Network pressure</span></span> <b data-now></b></p>
+            <div class="scale"><i class="safe" style="inset-inline-start:31.25%;inline-size:37.5%"></i><i class="now"></i></div>
+            <p class="safe-text"><span data-l="ar" lang="ar">الآمن من 2.5 إلى 5.5 بار</span><span data-l="en" lang="en">Safe from 2.5 to 5.5 bar</span></p>
+          </div>
+        </div>
+      </div>
+      <noscript><img src="screenshots/hmi.png" alt="The operator screen of the simulated plant" width="2160" height="1350"></noscript>
+      <div class="faults" id="faults">
+        <h3><span data-l="ar" lang="ar">أحدث عطلا وراقب متى تكشفه الأداة</span><span data-l="en" lang="en">Cause a fault and see when it is caught</span></h3>
+        <div class="choices">
+          <button type="button" data-case="chlorine" aria-pressed="false"><span data-l="ar" lang="ar">أوقف مضخة الكلور</span><span data-l="en" lang="en">Stop the chlorine pump</span></button>
+          <button type="button" data-case="freeze" aria-pressed="false"><span data-l="ar" lang="ar">جمد قراءة الخزان وأوقف مضخته</span><span data-l="en" lang="en">Freeze the tank reading and stop its pump</span></button>
+          <button type="button" data-case="pressure" aria-pressed="false"><span data-l="ar" lang="ar">زد قراءة الضغط 2.5 بار</span><span data-l="en" lang="en">Add 2.5 bar to the pressure reading</span></button>
+          <button type="button" data-case="limit" aria-pressed="false"><span data-l="ar" lang="ar">غير الحد الأعلى للكلور</span><span data-l="en" lang="en">Change the chlorine limit</span></button>
+          <button type="button" data-case="cutoff" aria-pressed="false"><span data-l="ar" lang="ar">افصل وحدة التوزيع</span><span data-l="en" lang="en">Cut off the distribution controller</span></button>
+          <button type="button" class="back" data-case=""><span data-l="ar" lang="ar">أعد المحطة كما كانت</span><span data-l="en" lang="en">Put the plant back</span></button>
+        </div>
+        <div class="verdict">
+          <p class="count" aria-hidden="true" hidden><b id="count">0</b> <span data-l="ar" lang="ar">بالثواني</span><span data-l="en" lang="en" id="unit">seconds</span></p>
+          <p role="status"><b id="verdict"></b> <span id="reason"></span></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap part" id="policy">
+    <div class="beside">
+      <div>
+        <h2><span data-l="ar" lang="ar">لا يصل طلب إلى وحدة التحكم إلا عبر قناة</span><span data-l="en" lang="en">No request reaches a controller except through a conduit</span></h2>
+        <p><span data-l="ar" lang="ar">القناة (conduit) في معيار IEC 62443 هي مسار الاتصال المضبوط بين منطقتين، وهي هنا برنامج يقرأ كل طلب Modbus قبل وصوله، فيقارن مصدره ونوعه والسجلات التي يطلبها بسياسة مكتوبة، ثم يرفض كل ما لم تذكره السياسة.</span><span data-l="en" lang="en">In IEC 62443 a conduit is the controlled path between two zones. Here it is a program that reads every Modbus request before it arrives and compares its source, its type and the registers it asks for with a written policy. Whatever the policy does not mention is refused.</span></p>
+        <p><span data-l="ar" lang="ar">يعود إلى المصدر المرفوض رد Modbus صريح، ويظهر التنبيه في لوحة المراقبة.</span><span data-l="en" lang="en">The refused source gets a plain Modbus exception back, and the alert appears in the console.</span></p>
+      </div>
+      <figure class="file">
+        <pre dir="ltr"><code>- id: CONDUIT-002
+  asset: PLC-002
+  listen:   {host: 10.10.3.11, port: 502}
+  upstream: {host: 10.10.1.11, port: 502}
+  default: deny
+  max_rps: 60
+  rules:
+    - asset: HMI-001
+      allow: [read]
+      writes: {holding: ["100-119"], coils: ["0-7"]}
+    - asset: EWS-001
+      allow: [read, write, identification]
+    - asset: OXP-CONSOLE
+      allow: [read, identification]</code></pre>
+        <figcaption><span data-l="ar" lang="ar">سياسة القناة التي أمام وحدة المعالجة، من الملف <bdi dir="ltr">config/oxplant.docker.yaml</bdi></span><span data-l="en" lang="en">The policy of the conduit in front of the treatment controller, from config/oxplant.docker.yaml</span></figcaption>
+      </figure>
+    </div>
+        <table class="answers">
+          <caption><span data-l="ar" lang="ar">جواب هذه السياسة لكل من يطلب من وحدة المعالجة شيئا</span><span data-l="en" lang="en">How this policy answers each source that asks the treatment controller for something</span></caption>
+          <thead><tr><th scope="col"><span data-l="ar" lang="ar">المصدر</span><span data-l="en" lang="en">Source</span></th><th scope="col"><span data-l="ar" lang="ar">قراءة القيم</span><span data-l="en" lang="en">Read the values</span></th><th scope="col"><span data-l="ar" lang="ar">تغيير القيمة المضبوطة للكلور</span><span data-l="en" lang="en">Change the chlorine setpoint</span></th><th scope="col"><span data-l="ar" lang="ar">تغيير الحد الأعلى للكلور</span><span data-l="en" lang="en">Change the chlorine limit</span></th><th scope="col"><span data-l="ar" lang="ar">قراءة هوية وحدة التحكم</span><span data-l="en" lang="en">Read the identity of the controller</span></th></tr></thead>
+          <tbody>
+          <tr><th scope="row"><span data-l="ar" lang="ar">شاشة المشغل</span><span data-l="en" lang="en">Operator screen</span></th>
+            <td class="yes"><span class="ask"><span data-l="ar" lang="ar">قراءة القيم</span><span data-l="en" lang="en">Read the values</span></span><b><span data-l="ar" lang="ar">مسموح</span><span data-l="en" lang="en">Allowed</span></b></td>
+            <td class="yes"><span class="ask"><span data-l="ar" lang="ar">تغيير القيمة المضبوطة للكلور</span><span data-l="en" lang="en">Change the chlorine setpoint</span></span><b><span data-l="ar" lang="ar">مسموح</span><span data-l="en" lang="en">Allowed</span></b></td>
+            <td class="no"><span class="ask"><span data-l="ar" lang="ar">تغيير الحد الأعلى للكلور</span><span data-l="en" lang="en">Change the chlorine limit</span></span><b><span data-l="ar" lang="ar">مرفوض</span><span data-l="en" lang="en">Refused</span></b> <code>OXP-002</code></td>
+            <td class="no"><span class="ask"><span data-l="ar" lang="ar">قراءة هوية وحدة التحكم</span><span data-l="en" lang="en">Read the identity of the controller</span></span><b><span data-l="ar" lang="ar">مرفوض</span><span data-l="en" lang="en">Refused</span></b> <code>OXP-001</code></td>
+          </tr>
+          <tr><th scope="row"><span data-l="ar" lang="ar">محطة المهندس</span><span data-l="en" lang="en">Engineering station</span></th>
+            <td class="yes"><span class="ask"><span data-l="ar" lang="ar">قراءة القيم</span><span data-l="en" lang="en">Read the values</span></span><b><span data-l="ar" lang="ar">مسموح</span><span data-l="en" lang="en">Allowed</span></b></td>
+            <td class="yes"><span class="ask"><span data-l="ar" lang="ar">تغيير القيمة المضبوطة للكلور</span><span data-l="en" lang="en">Change the chlorine setpoint</span></span><b><span data-l="ar" lang="ar">مسموح</span><span data-l="en" lang="en">Allowed</span></b></td>
+            <td class="yes"><span class="ask"><span data-l="ar" lang="ar">تغيير الحد الأعلى للكلور</span><span data-l="en" lang="en">Change the chlorine limit</span></span><b><span data-l="ar" lang="ar">مسموح، ويفتح سجل تغيير</span><span data-l="en" lang="en">Allowed, and opens a change record</span></b> <code>OXP-006</code></td>
+            <td class="yes"><span class="ask"><span data-l="ar" lang="ar">قراءة هوية وحدة التحكم</span><span data-l="en" lang="en">Read the identity of the controller</span></span><b><span data-l="ar" lang="ar">مسموح</span><span data-l="en" lang="en">Allowed</span></b></td>
+          </tr>
+          <tr><th scope="row"><span data-l="ar" lang="ar">لوحة المراقبة</span><span data-l="en" lang="en">Console</span></th>
+            <td class="yes"><span class="ask"><span data-l="ar" lang="ar">قراءة القيم</span><span data-l="en" lang="en">Read the values</span></span><b><span data-l="ar" lang="ar">مسموح</span><span data-l="en" lang="en">Allowed</span></b></td>
+            <td class="no"><span class="ask"><span data-l="ar" lang="ar">تغيير القيمة المضبوطة للكلور</span><span data-l="en" lang="en">Change the chlorine setpoint</span></span><b><span data-l="ar" lang="ar">مرفوض</span><span data-l="en" lang="en">Refused</span></b> <code>OXP-001</code></td>
+            <td class="no"><span class="ask"><span data-l="ar" lang="ar">تغيير الحد الأعلى للكلور</span><span data-l="en" lang="en">Change the chlorine limit</span></span><b><span data-l="ar" lang="ar">مرفوض</span><span data-l="en" lang="en">Refused</span></b> <code>OXP-001</code></td>
+            <td class="yes"><span class="ask"><span data-l="ar" lang="ar">قراءة هوية وحدة التحكم</span><span data-l="en" lang="en">Read the identity of the controller</span></span><b><span data-l="ar" lang="ar">مسموح</span><span data-l="en" lang="en">Allowed</span></b></td>
+          </tr>
+          <tr><th scope="row"><span data-l="ar" lang="ar">جهاز ليس في السياسة</span><span data-l="en" lang="en">A host not in the policy</span></th>
+            <td class="no"><span class="ask"><span data-l="ar" lang="ar">قراءة القيم</span><span data-l="en" lang="en">Read the values</span></span><b><span data-l="ar" lang="ar">مرفوض</span><span data-l="en" lang="en">Refused</span></b> <code>OXP-003</code></td>
+            <td class="no"><span class="ask"><span data-l="ar" lang="ar">تغيير القيمة المضبوطة للكلور</span><span data-l="en" lang="en">Change the chlorine setpoint</span></span><b><span data-l="ar" lang="ar">مرفوض</span><span data-l="en" lang="en">Refused</span></b> <code>OXP-003</code></td>
+            <td class="no"><span class="ask"><span data-l="ar" lang="ar">تغيير الحد الأعلى للكلور</span><span data-l="en" lang="en">Change the chlorine limit</span></span><b><span data-l="ar" lang="ar">مرفوض</span><span data-l="en" lang="en">Refused</span></b> <code>OXP-003</code></td>
+            <td class="no"><span class="ask"><span data-l="ar" lang="ar">قراءة هوية وحدة التحكم</span><span data-l="en" lang="en">Read the identity of the controller</span></span><b><span data-l="ar" lang="ar">مرفوض</span><span data-l="en" lang="en">Refused</span></b> <code>OXP-003</code></td>
+          </tr>
+          </tbody>
+        </table>
+  </section>
+
+  <section class="tint" id="times">
+    <div class="wrap part">
+      <h2><span data-l="ar" lang="ar">ما ترفضه القناة تعرفه في لحظته، وما يصيب الماء يحتاج وقتا</span><span data-l="en" lang="en">What a conduit refuses is known at once. What shows in the water takes time</span></h2>
+      <p class="text"><span data-l="ar" lang="ar">شغلنا في 22 ديسمبر 2026 ثلاث عشرة حالة على المختبر، ثلاث مرات لكل حالة، فكشفت كلها في كل مرة، ولم يظهر تنبيه كاذب في فترة الهدوء التي سبقتها.</span><span data-l="en" lang="en">On 22 December 2026 we ran thirteen cases on the lab, three times each. All of them were caught every time, and no false alert appeared in the quiet period before them.</span></p>
+        <table class="times">
+          <caption><span data-l="ar" lang="ar">الثواني من وقوع الحالة إلى ظهور تنبيهها</span><span data-l="en" lang="en">Seconds from the event to its alert</span></caption>
+          <thead><tr><th scope="col"><span data-l="ar" lang="ar">الحالة</span><span data-l="en" lang="en">Case</span></th><th scope="col"><span data-l="ar" lang="ar">القاعدة</span><span data-l="en" lang="en">Rule</span></th><th scope="col"><span data-l="ar" lang="ar">أسرع مرة</span><span data-l="en" lang="en">Fastest</span></th><th scope="col"><span data-l="ar" lang="ar">أبطأ مرة</span><span data-l="en" lang="en">Slowest</span></th><td class="len" aria-hidden="true"><div class="axis"><span>0</span><span>20</span><span>40</span></div></td></tr></thead>
+          <tbody>
+          <tr><td class="case"><span data-l="ar" lang="ar">شاشة المشغل تسأل وحدة التحكم عن هويتها</span><span data-l="en" lang="en">The operator screen asks a controller for its identity</span></td><td class="rule"><code>OXP-001</code></td><td class="sec"><span class="ask"><span data-l="ar" lang="ar">أسرع مرة</span><span data-l="en" lang="en">Fastest</span></span> 0.001</td><td class="sec most"><span class="ask"><span data-l="ar" lang="ar">أبطأ مرة</span><span data-l="en" lang="en">Slowest</span></span> 0.001</td><td class="len" aria-hidden="true"><div><b style="inset-inline-start:0.00%;inline-size:0.00%"></b><i style="inset-inline-start:0.00%"></i><i style="inset-inline-start:0.00%"></i><i style="inset-inline-start:0.00%"></i></div></td></tr>
+          <tr><td class="case"><span data-l="ar" lang="ar">شاشة المشغل تكتب في سجل هندسي</span><span data-l="en" lang="en">The operator screen writes to an engineering register</span></td><td class="rule"><code>OXP-002</code></td><td class="sec"><span class="ask"><span data-l="ar" lang="ar">أسرع مرة</span><span data-l="en" lang="en">Fastest</span></span> 0.001</td><td class="sec most"><span class="ask"><span data-l="ar" lang="ar">أبطأ مرة</span><span data-l="en" lang="en">Slowest</span></span> 0.001</td><td class="len" aria-hidden="true"><div><b style="inset-inline-start:0.00%;inline-size:0.00%"></b><i style="inset-inline-start:0.00%"></i><i style="inset-inline-start:0.00%"></i><i style="inset-inline-start:0.00%"></i></div></td></tr>
+          <tr><td class="case"><span data-l="ar" lang="ar">جهاز ليس في السياسة يقرأ من وحدة التحكم</span><span data-l="en" lang="en">A host outside the policy reads a controller</span></td><td class="rule"><code>OXP-003</code></td><td class="sec"><span class="ask"><span data-l="ar" lang="ar">أسرع مرة</span><span data-l="en" lang="en">Fastest</span></span> 0.001</td><td class="sec most"><span class="ask"><span data-l="ar" lang="ar">أبطأ مرة</span><span data-l="en" lang="en">Slowest</span></span> 0.001</td><td class="len" aria-hidden="true"><div><b style="inset-inline-start:0.00%;inline-size:0.00%"></b><i style="inset-inline-start:0.00%"></i><i style="inset-inline-start:0.00%"></i><i style="inset-inline-start:0.00%"></i></div></td></tr>
+          <tr><td class="case"><span data-l="ar" lang="ar">جهاز مجهول ينشر على وسيط MQTT</span><span data-l="en" lang="en">An unknown device publishes to the MQTT broker</span></td><td class="rule"><code>OXP-019</code></td><td class="sec"><span class="ask"><span data-l="ar" lang="ar">أسرع مرة</span><span data-l="en" lang="en">Fastest</span></span> 0.001</td><td class="sec most"><span class="ask"><span data-l="ar" lang="ar">أبطأ مرة</span><span data-l="en" lang="en">Slowest</span></span> 0.002</td><td class="len" aria-hidden="true"><div><b style="inset-inline-start:0.00%;inline-size:0.00%"></b><i style="inset-inline-start:0.00%"></i><i style="inset-inline-start:0.00%"></i><i style="inset-inline-start:0.00%"></i></div></td></tr>
+          <tr><td class="case"><span data-l="ar" lang="ar">مصدر مسموح له يقرأ سجلات لم يقرأها من قبل</span><span data-l="en" lang="en">A permitted source reads registers it never read before</span></td><td class="rule"><code>OXP-017</code></td><td class="sec"><span class="ask"><span data-l="ar" lang="ar">أسرع مرة</span><span data-l="en" lang="en">Fastest</span></span> 0.002</td><td class="sec most"><span class="ask"><span data-l="ar" lang="ar">أبطأ مرة</span><span data-l="en" lang="en">Slowest</span></span> 0.004</td><td class="len" aria-hidden="true"><div><b style="inset-inline-start:0.00%;inline-size:0.01%"></b><i style="inset-inline-start:0.00%"></i><i style="inset-inline-start:0.01%"></i><i style="inset-inline-start:0.01%"></i></div></td></tr>
+          <tr><td class="case"><span data-l="ar" lang="ar">المهندس يغير حد الإيقاف التلقائي</span><span data-l="en" lang="en">An engineer changes an interlock limit</span></td><td class="rule"><code>OXP-006</code></td><td class="sec"><span class="ask"><span data-l="ar" lang="ar">أسرع مرة</span><span data-l="en" lang="en">Fastest</span></span> 0.79</td><td class="sec most"><span class="ask"><span data-l="ar" lang="ar">أبطأ مرة</span><span data-l="en" lang="en">Slowest</span></span> 1.09</td><td class="len" aria-hidden="true"><div><b style="inset-inline-start:1.96%;inline-size:0.76%"></b><i style="inset-inline-start:1.96%"></i><i style="inset-inline-start:2.71%"></i><i style="inset-inline-start:2.72%"></i></div></td></tr>
+          <tr><td class="case"><span data-l="ar" lang="ar">المشغل يغير قيمة مضبوطة</span><span data-l="en" lang="en">An operator changes a setpoint</span></td><td class="rule"><code>OXP-013</code></td><td class="sec"><span class="ask"><span data-l="ar" lang="ar">أسرع مرة</span><span data-l="en" lang="en">Fastest</span></span> 0.26</td><td class="sec most"><span class="ask"><span data-l="ar" lang="ar">أبطأ مرة</span><span data-l="en" lang="en">Slowest</span></span> 1.97</td><td class="len" aria-hidden="true"><div><b style="inset-inline-start:0.64%;inline-size:4.29%"></b><i style="inset-inline-start:0.64%"></i><i style="inset-inline-start:1.98%"></i><i style="inset-inline-start:4.93%"></i></div></td></tr>
+          <tr><td class="case"><span data-l="ar" lang="ar">القناة تجد أن وحدة التحكم لا تجيب</span><span data-l="en" lang="en">A conduit finds its controller not answering</span></td><td class="rule"><code>OXP-016</code></td><td class="sec"><span class="ask"><span data-l="ar" lang="ar">أسرع مرة</span><span data-l="en" lang="en">Fastest</span></span> 0.70</td><td class="sec most"><span class="ask"><span data-l="ar" lang="ar">أبطأ مرة</span><span data-l="en" lang="en">Slowest</span></span> 2.21</td><td class="len" aria-hidden="true"><div><b style="inset-inline-start:1.76%;inline-size:3.77%"></b><i style="inset-inline-start:1.76%"></i><i style="inset-inline-start:1.97%"></i><i style="inset-inline-start:5.53%"></i></div></td></tr>
+          <tr><td class="case"><span data-l="ar" lang="ar">قراءة الخزان جامدة ومضخته متوقفة</span><span data-l="en" lang="en">The tank reading is frozen while its pump is stopped</span></td><td class="rule"><code>OXP-018</code></td><td class="sec"><span class="ask"><span data-l="ar" lang="ar">أسرع مرة</span><span data-l="en" lang="en">Fastest</span></span> 3.96</td><td class="sec most"><span class="ask"><span data-l="ar" lang="ar">أبطأ مرة</span><span data-l="en" lang="en">Slowest</span></span> 5.21</td><td class="len" aria-hidden="true"><div><b style="inset-inline-start:9.91%;inline-size:3.12%"></b><i style="inset-inline-start:9.91%"></i><i style="inset-inline-start:11.95%"></i><i style="inset-inline-start:13.03%"></i></div></td></tr>
+          <tr><td class="case"><span data-l="ar" lang="ar">لوحة المراقبة تلاحظ أن وحدة التحكم سكتت</span><span data-l="en" lang="en">The console notices that a controller went silent</span></td><td class="rule"><code>OXP-007</code></td><td class="sec"><span class="ask"><span data-l="ar" lang="ar">أسرع مرة</span><span data-l="en" lang="en">Fastest</span></span> 6.28</td><td class="sec most"><span class="ask"><span data-l="ar" lang="ar">أبطأ مرة</span><span data-l="en" lang="en">Slowest</span></span> 6.45</td><td class="len" aria-hidden="true"><div><b style="inset-inline-start:15.70%;inline-size:0.42%"></b><i style="inset-inline-start:15.70%"></i><i style="inset-inline-start:16.09%"></i><i style="inset-inline-start:16.12%"></i></div></td></tr>
+          <tr><td class="case"><span data-l="ar" lang="ar">وحدة التحكم تعرض إصدارا آخر من برنامجها</span><span data-l="en" lang="en">A controller reports another firmware version</span></td><td class="rule"><code>OXP-008</code></td><td class="sec"><span class="ask"><span data-l="ar" lang="ar">أسرع مرة</span><span data-l="en" lang="en">Fastest</span></span> 5.68</td><td class="sec most"><span class="ask"><span data-l="ar" lang="ar">أبطأ مرة</span><span data-l="en" lang="en">Slowest</span></span> 25.55</td><td class="len" aria-hidden="true"><div><b style="inset-inline-start:14.20%;inline-size:49.68%"></b><i style="inset-inline-start:14.20%"></i><i style="inset-inline-start:60.59%"></i><i style="inset-inline-start:63.88%"></i></div></td></tr>
+          <tr><td class="case"><span data-l="ar" lang="ar">مضخة الكلور تتوقف</span><span data-l="en" lang="en">The chlorine pump stops</span></td><td class="rule"><code>OXP-005</code></td><td class="sec"><span class="ask"><span data-l="ar" lang="ar">أسرع مرة</span><span data-l="en" lang="en">Fastest</span></span> 22.97</td><td class="sec most"><span class="ask"><span data-l="ar" lang="ar">أبطأ مرة</span><span data-l="en" lang="en">Slowest</span></span> 25.99</td><td class="len" aria-hidden="true"><div><b style="inset-inline-start:57.43%;inline-size:7.54%"></b><i style="inset-inline-start:57.43%"></i><i style="inset-inline-start:62.67%"></i><i style="inset-inline-start:64.97%"></i></div></td></tr>
+          <tr><td class="case"><span data-l="ar" lang="ar">جهاز Modbus مجهول يظهر في شبكة التحكم</span><span data-l="en" lang="en">An unknown Modbus device appears on the control network</span></td><td class="rule"><code>OXP-009</code></td><td class="sec"><span class="ask"><span data-l="ar" lang="ar">أسرع مرة</span><span data-l="en" lang="en">Fastest</span></span> 4.09</td><td class="sec most"><span class="ask"><span data-l="ar" lang="ar">أبطأ مرة</span><span data-l="en" lang="en">Slowest</span></span> 34.84</td><td class="len" aria-hidden="true"><div><b style="inset-inline-start:10.23%;inline-size:76.87%"></b><i style="inset-inline-start:10.23%"></i><i style="inset-inline-start:10.49%"></i><i style="inset-inline-start:87.11%"></i></div></td></tr>
+          </tbody>
+        </table>
+      <p class="text"><span data-l="ar" lang="ar">تقرأ لوحة المراقبة القيم كل ثانيتين وهوية الأجهزة كل 30 ثانية، ويمسح الجرد الشبكة كل 60 ثانية، لذلك يختلف الزمن من مرة إلى أخرى، وهذه أزمنة المختبر بشبكته وقنواته، أما الثواني في المحطة أعلاه فيعدها متصفحك وحده.</span><span data-l="en" lang="en">The console reads the values every 2 seconds and the identity of the devices every 30, and the inventory scans the network every 60, which is why the times differ between runs. These are times from the lab with its network and conduits. The seconds in the plant above are counted in your browser alone.</span></p>
+      <p class="text"><span data-l="ar" lang="ar"><a href="https://github.com/SiteQ8/0xPlant/blob/main/docs/research/methodology.md">طريقة القياس</a> و<a href="https://github.com/SiteQ8/0xPlant/blob/main/research/results/sample-20261222T151650Z.md">التقرير كاملا</a> على GitHub، ويعيد الأمر <bdi dir="ltr"><code>python research/run_experiments.py --runs 3</code></bdi> التجربة على جهازك.</span><span data-l="en" lang="en"><a href="https://github.com/SiteQ8/0xPlant/blob/main/docs/research/methodology.md">How it is measured</a> and <a href="https://github.com/SiteQ8/0xPlant/blob/main/research/results/sample-20261222T151650Z.md">the full report</a> are on GitHub. The command <code>python research/run_experiments.py --runs 3</code> repeats it on your machine.</span></p>
+    </div>
+  </section>
+
+  <section class="wrap part" id="screens">
+    <h2><span data-l="ar" lang="ar">شاشات المختبر</span><span data-l="en" lang="en">The screens of the lab</span></h2>
+    <div class="shots">
+      <figure class="wide"><a href="console.html"><img src="screenshots/console-dashboard.png" width="2160" height="1350" loading="lazy" alt="The 0xPlant console with the state of the plant, open alerts and pending changes"></a>
+        <figcaption><span data-l="ar" lang="ar">لوحة المراقبة فيها حال المحطة والتنبيهات والتغييرات التي تنتظر الاعتماد.</span><span data-l="en" lang="en">The console shows the state of the plant, the alerts and the changes that wait for approval.</span></figcaption></figure>
+      <figure><a href="hmi.html"><img src="screenshots/hmi.png" width="2160" height="1350" loading="lazy" alt="The operator screen with pumps, tanks and gauges of the three controllers"></a>
+        <figcaption><span data-l="ar" lang="ar">شاشة المشغل فيها المضخات والخزانات والإنذارات وأوامر التشغيل.</span><span data-l="en" lang="en">The operator screen holds the pumps, the tanks, the alarms and the controls.</span></figcaption></figure>
+      <figure><a href="console.html"><img src="screenshots/console-fault.png" width="2160" height="1350" loading="lazy" alt="The process page of the console after the chlorine pump stopped: chlorine at 0.13 mg/L, marked low"></a>
+        <figcaption><span data-l="ar" lang="ar">توقفت مضخة الكلور فنزل تركيزه إلى 0.13 ملغم/لتر، وظهرت القيمة بالأحمر في لوحة المراقبة.</span><span data-l="en" lang="en">The chlorine pump stopped, the chlorine fell to 0.13 mg/L, and the console shows the value in red.</span></figcaption></figure>
+    </div>
+    <p class="text"><span data-l="ar" lang="ar">الشاشات بالإنجليزية، وما فيها من أصول وأحداث عينات من تشغيل المختبر.</span><span data-l="en" lang="en">The assets and events in them are samples from a run of the lab.</span></p>
+  </section>
+
+  <section class="tint" id="tries">
+    <div class="wrap part">
+      <h2><span data-l="ar" lang="ar">ست تجارب تعملها على المختبر</span><span data-l="en" lang="en">Six things to try in the lab</span></h2>
+        <table class="tries">
+          <thead><tr><th scope="col"><span data-l="ar" lang="ar">ما تعمله</span><span data-l="en" lang="en">What you do</span></th><th scope="col"><span data-l="ar" lang="ar">ما تراه</span><span data-l="en" lang="en">What you should see</span></th></tr></thead>
+          <tbody>
+          <tr><th scope="row"><span data-l="ar" lang="ar">غير الحد الأعلى للكلور من محطة المهندس</span><span data-l="en" lang="en">Change the chlorine limit from the engineering station</span></th><td><span data-l="ar" lang="ar">يظهر التنبيه OXP-006 وسجل تغيير ينتظر الاعتماد، وحين تعتمده تصبح القيمة الجديدة هي المرجع</span><span data-l="en" lang="en">OXP-006 and a change record that waits for approval. Once you approve it, the new value becomes the reference</span></td></tr>
+          <tr><th scope="row"><span data-l="ar" lang="ar">اكتب في السجل 200 من عنوان شاشة المشغل</span><span data-l="en" lang="en">Write to holding register 200 from the address of the operator screen</span></th><td><span data-l="ar" lang="ar">ترد القناة بعبارة Illegal Data Address ولا يصل الطلب إلى وحدة التحكم</span><span data-l="en" lang="en">The conduit answers Illegal Data Address and the request never reaches the controller</span></td></tr>
+          <tr><th scope="row"><span data-l="ar" lang="ar">اتصل من عنوان ليس في السياسة، مثل 127.0.3.77</span><span data-l="en" lang="en">Connect from an address that is not in the policy, such as 127.0.3.77</span></th><td><span data-l="ar" lang="ar">ترفض القناة كل طلب، ويظهر OXP-003 مرة واحدة لهذا العنوان</span><span data-l="en" lang="en">Every request is refused, and OXP-003 appears once for that address</span></td></tr>
+          <tr><th scope="row"><span data-l="ar" lang="ar">أنزل القيمة المضبوطة للكلور حتى يقل عن 0.3 ملغم/لتر</span><span data-l="en" lang="en">Lower the chlorine setpoint until the water holds less than 0.3 mg/L</span></th><td><span data-l="ar" lang="ar">يظهر OXP-005 بعد ثلاث قراءات متتالية، ثم يغلق من نفسه حين يعود الكلور إلى حده</span><span data-l="en" lang="en">OXP-005 after three readings in a row. It closes by itself when the chlorine recovers</span></td></tr>
+          <tr><th scope="row"><span data-l="ar" lang="ar">أوقف حاوية إحدى وحدات التحكم</span><span data-l="en" lang="en">Stop the container of one controller</span></th><td><span data-l="ar" lang="ar">يظهر OXP-016 من القناة وOXP-007 من لوحة المراقبة، ثم يغلق التنبيهان حين تعود</span><span data-l="en" lang="en">OXP-016 from the conduit and OXP-007 from the console. Both close when it returns</span></td></tr>
+          <tr><th scope="row"><span data-l="ar" lang="ar">أدخل كلمة مرور خاطئة خمس مرات في لوحة المراقبة</span><span data-l="en" lang="en">Enter a wrong password five times in the console</span></th><td><span data-l="ar" lang="ar">يقفل الحساب ويظهر OXP-014 في السجل</span><span data-l="en" lang="en">The account is locked and OXP-014 is recorded</span></td></tr>
+          </tbody>
+        </table>
+    </div>
+  </section>
+
+  <section class="wrap part" id="run">
+    <h2><span data-l="ar" lang="ar">شغله على جهازك</span><span data-l="en" lang="en">Run it on your machine</span></h2>
+    <div class="two">
+      <div>
+        <h3><span data-l="ar" lang="ar">مع Docker</span><span data-l="en" lang="en">With Docker</span></h3>
+        <pre dir="ltr"><code>git clone https://github.com/SiteQ8/0xPlant.git
+cd 0xPlant
+export OXPLANT_SENSOR_TOKEN=$(openssl rand -hex 24)
+docker compose up --build</code></pre>
+        <p><span data-l="ar" lang="ar">الشبكات مفصولة كما في نموذج بيردو، فلا يصل إلى وحدات التحكم إلا حاويات القنوات.</span><span data-l="en" lang="en">The networks are split as in the Purdue model, and only the conduit containers can reach the controllers.</span></p>
+      </div>
+      <div>
+        <h3><span data-l="ar" lang="ar">بلا Docker</span><span data-l="en" lang="en">Without Docker</span></h3>
+        <pre dir="ltr"><code>git clone https://github.com/SiteQ8/0xPlant.git
+cd 0xPlant
+pip install -r requirements.txt
+python scripts/run_local.py</code></pre>
+        <p><span data-l="ar" lang="ar">يعمل كل شيء على العناوين المحلية من جهازك، ويلزمه Python 3.10 أو أحدث.</span><span data-l="en" lang="en">Everything runs on the loopback addresses of your machine. It needs Python 3.10 or later.</span></p>
+      </div>
+    </div>
+    <p class="text"><span data-l="ar" lang="ar">لوحة المراقبة على المنفذ 8000 وشاشة المشغل على المنفذ 8080، وحساب الدخول الأول admin وكلمة مروره Plant@2025، فغيرها قبل أن يصل أحد غيرك إلى المختبر.</span><span data-l="en" lang="en">The console is on port 8000 and the operator screen on port 8080. The first account is admin with the password Plant@2025. Change it before anyone else can reach the lab.</span></p>
+  </section>
+
+  <section class="tint" id="limits">
+    <div class="wrap part beside">
+      <h2><span data-l="ar" lang="ar">حدوده</span><span data-l="en" lang="en">Its limits</span></h2>
+      <ul class="limits">
+        <li><span data-l="ar" lang="ar">المحطة محاكاة، فلا تبن على سلوكها قرارا في محطة حقيقية.</span><span data-l="en" lang="en">The plant is a simulation. Do not base a decision in a real plant on how it behaves.</span></li>
+        <li><span data-l="ar" lang="ar">العطل في قسم متوقف لا يغير أي قيمة، فلا تراه الأداة حتى يجري الماء من جديد.</span><span data-l="en" lang="en">A fault in a section that stands still changes no value, so the tool does not see it until the water flows again.</span></li>
+        <li><span data-l="ar" lang="ar">القنوات تفهم Modbus/TCP وحده، أما بقية البروتوكولات الصناعية فيعرفها الجرد من منافذها ولا يفحص محتواها.</span><span data-l="en" lang="en">The conduits understand Modbus/TCP only. Other industrial protocols are recognised by their ports in the inventory, and what they carry is not inspected.</span></li>
+        <li><span data-l="ar" lang="ar">هو للتعلم والبحث، فلا تضعه أمام وحدات تحكم حقيقية، ولا تفحص به شبكة لم يؤذن لك بفحصها.</span><span data-l="en" lang="en">It is meant for learning and research. Do not put it in front of real controllers, and do not scan a network you have no permission to test.</span></li>
+      </ul>
+    </div>
+  </section>
+</main>
+
+<footer class="end">
+  <div class="wrap">
+    <p><span data-l="ar" lang="ar">من أدوات علي العنزي، وشيفرته على GitHub برخصة MIT.</span><span data-l="en" lang="en">One of the tools of Ali AlEnezi. The code is on GitHub under the MIT licence.</span></p>
+    <p class="links"><a class="end-link sq-l" href="about/"><span data-l="ar" lang="ar">عن الأداة</span><span data-l="en" lang="en">About</span></a> <button type="button" class="end-link sq-l" data-tour><span data-l="ar" lang="ar">جولة</span><span data-l="en" lang="en">Tour</span></button> <a href="https://github.com/SiteQ8/0xPlant"><span data-l="ar" lang="ar">الشيفرة</span><span data-l="en" lang="en">The code</span></a> <a href="https://github.com/SiteQ8/0xPlant/tree/main/docs/research"><span data-l="ar" lang="ar">وثائق البحث</span><span data-l="en" lang="en">Research notes</span></a></p>
   </div>
-</div>
-</div>
-<div class="scrim" id="scrim"></div>
-<div class="drawer" id="drawer"><div class="drawer-head"><h3 id="drawerTitle">Details</h3><button class="iconbtn" id="drawerClose">✕</button></div><div class="drawer-body" id="drawerBody"></div></div>
-<div id="toast"></div>
-<script src="demo-data.js"></script>
+</footer>
 <script src="plantsim.js"></script>
 <script src="app-live.js"></script>
-<script src="app.js"></script>
+<script src="site-data.js"></script>
+<script src="site.js"></script>
+<!-- guide -->
+<dialog class="sq sq-notice" id="sq-notice" aria-labelledby="sq-nh" aria-describedby="sq-np">
+  <div class="sq-in">
+    <img src="about/mark.svg" width="52" height="52" alt="">
+    <h2 id="sq-nh"><span data-l="ar" lang="ar" dir="rtl">تنويه</span><span data-l="en" lang="en" dir="ltr">Disclaimer</span></h2>
+    <p id="sq-np"><span data-l="ar" lang="ar" dir="rtl">هذا عمل مستقل لعلي العنزي للتعلم والبحث، ولا يمثل جهة رقابية ولا شركة معدات، والمحطة محاكاة وما في لوحة المراقبة من أحداث عينات من تشغيل المختبر، فلا تضع الأداة أمام وحدات تحكم حقيقية ولا تفحص بها شبكة إلا بإذن صاحبها.</span><span data-l="en" lang="en" dir="ltr">This is independent work by Ali AlEnezi for learning and research. It represents no regulator and no equipment maker. The plant is a simulation, and the events in the console are samples from a run of the lab. Do not put the tool in front of real controllers, and scan a network only with the permission of its owner.</span></p>
+    <div class="sq-go">
+      <button type="button" class="sq-btn" data-enter autofocus><span data-l="ar" lang="ar" dir="rtl">ابدأ الاستخدام</span><span data-l="en" lang="en" dir="ltr">Continue</span></button>
+      <button type="button" class="sq-text" data-tour><span data-l="ar" lang="ar" dir="rtl">جولة في الأداة</span><span data-l="en" lang="en" dir="ltr">Take the tour</span></button>
+    </div>
+  </div>
+</dialog>
+<dialog class="sq sq-tour" id="sq-tour" aria-label="جولة في الأداة | A tour of the tool">
+  <div class="sq-ring" aria-hidden="true"></div>
+  <div class="sq-card">
+    <p class="sq-n"></p>
+    <div aria-live="polite">
+      <div class="sq-step" data-at=".stage" hidden><h2><span data-l="ar" lang="ar" dir="rtl">المحطة</span><span data-l="en" lang="en" dir="ltr">The plant</span></h2><p><span data-l="ar" lang="ar" dir="rtl">هذا أول أقسامها الثلاثة، وتحته مستوى الخزان الآن وحده الآمن.</span><span data-l="en" lang="en" dir="ltr">This is the first of its three sections. Below it is the level of the tank now, and its safe range.</span></p></div>
+      <div class="sq-step" data-at="#faults .choices" hidden><h2><span data-l="ar" lang="ar" dir="rtl">أحدث عطلا</span><span data-l="en" lang="en" dir="ltr">Break something</span></h2><p><span data-l="ar" lang="ar" dir="rtl">اضغط زرا، فيظهر تحته اسم القاعدة التي كشفت العطل وبعد كم ثانية.</span><span data-l="en" lang="en" dir="ltr">Press a button, and below it you see which rule caught the fault and after how many seconds.</span></p></div>
+      <div class="sq-step" data-at="#policy .file" hidden><h2><span data-l="ar" lang="ar" dir="rtl">السياسة</span><span data-l="en" lang="en" dir="ltr">The policy</span></h2><p><span data-l="ar" lang="ar" dir="rtl">هذه سياسة إحدى القنوات، وفي الجدول الذي يليها جوابها لكل من يطلب شيئا من وحدة التحكم.</span><span data-l="en" lang="en" dir="ltr">This is the policy of one conduit. The table after it shows how it answers each source.</span></p></div>
+      <div class="sq-step" data-at=".times tbody tr:last-child" hidden><h2><span data-l="ar" lang="ar" dir="rtl">كم يحتاج الكشف</span><span data-l="en" lang="en" dir="ltr">How long it takes</span></h2><p><span data-l="ar" lang="ar" dir="rtl">هذه أبطأ حالة من ثلاث عشرة، لأن الجرد يمسح الشبكة مرة كل دقيقة.</span><span data-l="en" lang="en" dir="ltr">This is the slowest of thirteen cases, because the inventory scans the network once a minute.</span></p></div>
+      <div class="sq-step" data-at=".tries tbody tr" hidden><h2><span data-l="ar" lang="ar" dir="rtl">ابدأ بهذه التجربة</span><span data-l="en" lang="en" dir="ltr">Start with this exercise</span></h2><p><span data-l="ar" lang="ar" dir="rtl">غير الحد من محطة المهندس، ثم اعتمد التغيير في لوحة المراقبة.</span><span data-l="en" lang="en" dir="ltr">Change the limit from the engineering station, then approve the change in the console.</span></p></div>
+      <div class="sq-step" data-at="#run .two &gt; div" hidden><h2><span data-l="ar" lang="ar" dir="rtl">شغله على جهازك</span><span data-l="en" lang="en" dir="ltr">Run it yourself</span></h2><p><span data-l="ar" lang="ar" dir="rtl">بهذه الأوامر تعمل المحطة كاملة عندك، ومعها القنوات ولوحة المراقبة.</span><span data-l="en" lang="en" dir="ltr">These commands start the whole plant on your machine, with its conduits and its console.</span></p></div>
+    </div>
+    <div class="sq-go">
+      <button type="button" class="sq-btn" data-next><span class="more"><span data-l="ar" lang="ar" dir="rtl">التالي</span><span data-l="en" lang="en" dir="ltr">Next</span></span><span class="last"><span data-l="ar" lang="ar" dir="rtl">إنهاء</span><span data-l="en" lang="en" dir="ltr">Done</span></span></button>
+      <button type="button" class="sq-text" data-back><span data-l="ar" lang="ar" dir="rtl">السابق</span><span data-l="en" lang="en" dir="ltr">Back</span></button>
+      <button type="button" class="sq-text" data-end><span data-l="ar" lang="ar" dir="rtl">إنهاء الجولة</span><span data-l="en" lang="en" dir="ltr">End the tour</span></button>
+    </div>
+  </div>
+</dialog>
+<script src="about/guide.js" data-key="0xplant-notice" defer></script>
+<!-- /guide -->
 </body>
 </html>

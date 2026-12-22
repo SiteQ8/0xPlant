@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>0xPlant console, live demo</title>
+<meta name="description" content="The 0xPlant console: assets, conduits, process values, alerts and changes of the plant.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%230b3b2e'/><circle cx='22.5' cy='32' r='9.6' fill='none' stroke='%23fff' stroke-width='5'/><path d='M35 23.5 52 40.5v-17L35 40.5Z' fill='%2322c98b'/></svg>">
+<style>
+/* 0xPlant console. Deep green is the frame, one lighter green marks what is healthy or chosen, and red and amber are
+   kept for findings. Everything is flat, and nothing is loaded from outside: a console on a plant network has no internet. */
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+:root {
+  --frame:#0b3b2e; --frame-2:#145442; --frame-line:#1f5f4c; --frame-t:#bcd6cc; --frame-h:#ffffff;
+  --bg:#eef2ef; --white:#ffffff; --border:#d3ddd7; --border2:#a9bab1; --text:#10231c; --text2:#40544b; --text3:#5e7168;
+  --green:#12875f; --green2:#0b6b4a; --green-bg:#e3f3ec; --green-border:#a5d3c0;
+  --red:#b42318; --red-bg:#fbeae7; --red-border:#e7b4ad; --amber:#8f5600; --amber-bg:#fbf1dc; --amber-border:#e3c78f;
+  --blue:#1f5f99; --blue-bg:#e6eff7; --blue-border:#aac6df; --cyan:#3d93c4;
+  --radius:8px; --gap:16px;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; --sans:'Alexandria',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+}
+:root[data-theme="dark"] {
+  --frame:#081f18; --frame-2:#123a2d; --frame-line:#1a4235;
+  --bg:#0c1613; --white:#12201b; --border:#253a32; --border2:#456057; --text:#e6efea; --text2:#b3c4bc; --text3:#8ea299;
+  --green:#22c98b; --green2:#5bdcaa; --green-bg:#11372a; --green-border:#1f5f4a; --red:#ff8a7a; --red-bg:#3a1713; --red-border:#7c3229;
+  --amber:#e9b04f; --amber-bg:#33270f; --amber-border:#6d5320; --blue:#8bbfe8; --blue-bg:#12293b; --blue-border:#2b5474; --cyan:#4aa5d8;
+}
+html, body { overflow-x: clip; }
+body { font-family: var(--sans); background: var(--bg); color: var(--text); display: flex; min-height: 100vh; font-size: 14px; line-height: 1.5; }
+a { color: var(--green2); text-underline-offset: .25em; }
+button, input, select { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+.mark { display: block; flex: none; }
+/* sign in */
+.login-overlay { position: fixed; inset: 0; z-index: 10000; display: grid; place-items: center; padding: 16px; background: var(--frame); overflow-y: auto; }
+.login-overlay.off { display: none; }
+.login-card { display: grid; gap: 6px; width: min(420px, 100%); padding: 32px; background: var(--white); border-radius: var(--radius); }
+.login-card .logo { display: flex; align-items: center; gap: 12px; } .login-card .mark { width: 44px; height: 44px; }
+.login-card h1 { font-size: 1.5rem; font-weight: 600; line-height: 1.2; }
+.login-card .tagline { color: var(--text2); margin-bottom: 10px; }
+.login-card label { font-size: .875rem; font-weight: 600; margin-top: 8px; }
+.login-card input { width: 100%; height: 44px; padding: 0 12px; background: var(--white); border: 1px solid var(--border2); border-radius: 6px; font-family: var(--mono); }
+.login-card .btn { width: 100%; height: 46px; margin-top: 16px; background: var(--green2); color: var(--white); border: 0; border-radius: 6px; font-weight: 600; cursor: pointer; }
+.login-card .err { color: var(--red); font-size: .875rem; min-height: 1.5em; }
+.login-card .note { font-size: .8125rem; color: var(--text2); }
+/* frame */
+.app { display: none; width: 100%; } .app.on { display: flex; }
+.side { position: fixed; inset: 0 auto 0 0; z-index: 100; display: flex; flex-direction: column; width: 236px; padding-bottom: 12px; background: var(--frame); color: var(--frame-t); overflow-y: auto; }
+.side-brand { display: flex; align-items: center; gap: 12px; padding: 18px 16px 12px; } .side-brand .mark { width: 36px; height: 36px; }
+.side-brand h2 { font-size: 1.0625rem; font-weight: 600; line-height: 1.3; color: var(--frame-h); } .side-brand small { display: block; font-size: .75rem; }
+.side-section { padding: 14px 16px 4px; font-size: .75rem; color: var(--frame-t); opacity: .85; }
+.side-item { display: flex; align-items: center; gap: 10px; min-height: 36px; margin: 0 8px; padding: 0 10px; border: 0; border-radius: 6px; background: none; text-align: left; cursor: pointer; }
+.side-item svg { width: 17px; height: 17px; flex: none; } .side-item span.lbl { flex: 1; }
+.side-item:hover { background: var(--frame-2); color: var(--frame-h); } .side-item.active { background: var(--frame-2); color: var(--frame-h); font-weight: 600; }
+.side-item .cnt { min-width: 22px; padding: 0 6px; border-radius: 4px; background: var(--frame-line); color: var(--frame-h); font-size: .75rem; font-weight: 400; text-align: center; } .side-item .cnt:empty { display: none; } .side-item .cnt.red { background: #c93a2c; }
+.side-footer { display: grid; gap: 4px; margin-top: auto; padding: 14px 16px 6px; font-size: .8125rem; } .side-footer a { color: var(--frame-h); }
+.main-wrap { flex: 1; min-width: 0; min-height: 100vh; margin-left: 236px; }
+.topbar { position: sticky; top: 0; z-index: 50; display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 60px; padding: 0 24px; background: var(--white); border-bottom: 1px solid var(--border); }
+.topbar-title { font-size: 1.0625rem; font-weight: 600; white-space: nowrap; } .topbar-right { display: flex; align-items: center; gap: 12px; }
+.search { display: flex; align-items: center; gap: 8px; flex: 0 1 320px; height: 38px; padding: 0 12px; background: var(--white); border: 1px solid var(--border2); border-radius: 6px; } .search:focus-within { outline: 2px solid var(--green); outline-offset: 1px; }
+.search svg { flex: none; color: var(--text3); } .search input { width: 100%; background: transparent; border: 0; outline: 0; } .search kbd { font-family: var(--mono); font-size: .75rem; color: var(--text3); border: 1px solid var(--border); border-radius: 4px; padding: 0 6px; }
+.badge-live { display: flex; align-items: center; gap: 8px; font-size: .8125rem; color: var(--text2); white-space: nowrap; font-variant-numeric: tabular-nums; } .badge-live i { width: 8px; height: 8px; border-radius: 50%; background: var(--green); } .badge-live.down { color: var(--red); } .badge-live.down i { background: var(--red); }
+.iconbtn { display: grid; place-items: center; width: 38px; height: 38px; flex: none; border: 1px solid var(--border2); border-radius: 6px; background: var(--white); color: var(--text2); cursor: pointer; } .iconbtn:hover { color: var(--text); border-color: var(--text3); } .iconbtn svg { width: 17px; height: 17px; }
+.user-menu { height: 38px; padding: 0 14px; border: 1px solid var(--border2); border-radius: 6px; background: var(--white); color: var(--text); cursor: pointer; white-space: nowrap; } .user-menu:hover { border-color: var(--text3); }
+.content { max-width: 1560px; padding: 24px; }
+.page { display: none; } .page.active { display: block; }
+.page-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px 24px; margin-bottom: 18px; } .page-head p { max-width: 78ch; color: var(--text2); }
+/* figures in one band */
+.metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(176px, 1fr)); margin-bottom: var(--gap); background: var(--white); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+.metric { position: relative; padding: 16px; box-shadow: 1px 1px 0 0 var(--border); }
+.metric-val { font-size: 1.75rem; font-weight: 600; line-height: 1.2; font-variant-numeric: tabular-nums; } .metric-val small { font-size: .875rem; font-weight: 400; color: var(--text2); } .metric-label { font-weight: 600; } .metric-change { font-size: .8125rem; color: var(--text2); }
+.metric canvas.spark { position: absolute; right: 14px; top: 16px; width: 52px; height: 26px; }
+.grid2, .grid3, .grid21 { display: grid; gap: 0 var(--gap); } .grid2 { grid-template-columns: 1fr 1fr; } .grid3 { grid-template-columns: repeat(3, 1fr); } .grid21 { grid-template-columns: 2fr 1fr; }
+.grid2 > *, .grid3 > *, .grid21 > * { min-width: 0; }
+.card { padding: 18px; margin-bottom: var(--gap); background: var(--white); border: 1px solid var(--border); border-radius: var(--radius); }
+.card-title { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 16px; margin-bottom: 12px; font-size: 1rem; font-weight: 600; } .card-title small { font-size: .8125rem; font-weight: 400; color: var(--text2); }
+table { width: 100%; border-collapse: collapse; font-size: .875rem; font-variant-numeric: tabular-nums; }
+th { padding: 8px 10px; text-align: left; font-size: .8125rem; font-weight: 600; color: var(--text2); border-bottom: 1px solid var(--border2); white-space: nowrap; } th[data-col] { cursor: pointer; user-select: none; } th[data-col]:hover { color: var(--text); }
+th.sorted::after { content: ""; display: inline-block; margin-left: 6px; border: 4px solid transparent; border-top-color: currentColor; vertical-align: -2px; } th.sorted.asc::after { border-top-color: transparent; border-bottom-color: currentColor; vertical-align: 2px; }
+td { padding: 9px 10px; border-bottom: 1px solid var(--border); vertical-align: top; } tr:last-child td { border-bottom: 0; } tbody tr.click { cursor: pointer; } tbody tr.click:hover { background: var(--green-bg); }
+.mono { font-family: var(--mono); font-size: .8125rem; } td .mono:not(.muted), td:has(> button.act) { white-space: nowrap; } td:has(> button.act) .act:last-child { margin-right: 0; } .muted { color: var(--text3); }
+.badge { display: inline-block; padding: 1px 8px; border: 1px solid; border-radius: 4px; font-size: .75rem; font-weight: 600; white-space: nowrap; } .badge::first-letter { text-transform: uppercase; }
+.b-green { background: var(--green-bg); color: var(--green2); border-color: var(--green-border); } .b-red { background: var(--red-bg); color: var(--red); border-color: var(--red-border); } .b-amber { background: var(--amber-bg); color: var(--amber); border-color: var(--amber-border); } .b-blue { background: var(--blue-bg); color: var(--blue); border-color: var(--blue-border); } .b-grey { background: transparent; color: var(--text2); border-color: var(--border2); }
+.ev-item { display: grid; grid-template-columns: 8px 1fr; gap: 12px; padding: 10px 6px; border-bottom: 1px solid var(--border); cursor: pointer; } .ev-item:hover { background: var(--green-bg); } .ev-item:last-child { border-bottom: 0; }
+.ev-dot { width: 8px; height: 8px; margin-top: 7px; border-radius: 50%; } .ev-title { font-weight: 600; } .ev-time, .ev-desc { font-size: .8125rem; color: var(--text2); }
+.zone-bar { display: grid; grid-template-columns: 14px 1fr auto; gap: 14px; align-items: start; padding: 16px; margin-bottom: 12px; background: var(--white); border: 1px solid var(--border); border-radius: var(--radius); } .zone-color { width: 14px; height: 14px; margin-top: 4px; border-radius: 3px; } .zone-name { font-size: 1rem; font-weight: 600; } .zone-info { display: grid; gap: 8px; margin-top: 2px; color: var(--text2); }
+.chip { display: inline-block; margin: 2px 4px 2px 0; padding: 1px 8px; border: 1px solid var(--border2); border-radius: 4px; font-size: .8125rem; color: var(--text2); }
+.proto-item { padding: 18px; margin-bottom: var(--gap); background: var(--white); border: 1px solid var(--border); border-radius: var(--radius); } .proto-name { font-size: 1rem; font-weight: 600; } .proto-port, .proto-stat { color: var(--text2); } .proto-stat { margin-top: 8px; }
+.bar { height: 6px; margin-top: 8px; background: var(--border); border-radius: 3px; overflow: hidden; } .bar i { display: block; height: 100%; background: var(--green); }
+button.act { min-height: 32px; margin: 0 6px 4px 0; padding: 0 12px; border: 1px solid var(--border2); border-radius: 6px; background: var(--white); font-size: .8125rem; cursor: pointer; white-space: nowrap; } button.act:hover { border-color: var(--text3); background: var(--bg); } button.act.danger { color: var(--red); border-color: var(--red-border); }
+.filters { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; } .filters select { height: 38px; padding: 0 10px; border: 1px solid var(--border2); border-radius: 6px; background: var(--white); }
+pre { margin: 6px 0 14px; padding: 12px; background: var(--bg); border: 1px solid var(--border); border-radius: 6px; font-family: var(--mono); font-size: .8125rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+.empty { padding: 12px 0; color: var(--text2); }
+/* values of a PLC */
+.tags { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
+.tagcard { padding: 10px 12px; border: 1px solid var(--border); border-radius: 6px; } .tagcard.bad { border-color: var(--red); background: var(--red-bg); } .tagcard.drift { border-color: var(--amber); background: var(--amber-bg); }
+.tagcard .tn { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-family: var(--mono); font-size: .8125rem; color: var(--text2); } .tagcard .tn .badge { font-family: var(--sans); } .tagcard .tv { margin: 2px 0; font-size: 1.25rem; font-weight: 600; font-variant-numeric: tabular-nums; } .tagcard .tv small { font-size: .8125rem; font-weight: 400; color: var(--text2); }
+.tagcard canvas { display: block; width: 100%; height: 40px; } .tagcard .td { min-height: 1.5em; font-size: .8125rem; color: var(--text2); }
+/* topology */
+.scroll { overflow-x: auto; } .topo { display: block; width: 100%; min-width: 860px; height: auto; } .topo text { font-family: var(--sans); } .topo .node { cursor: pointer; } .topo .node:hover rect { stroke-width: 2.5; }
+.flow, .pflow { stroke-dasharray: 6 6; } @media (prefers-reduced-motion: no-preference) { .flow, .pflow { animation: dash 1.4s linear infinite; } } @keyframes dash { to { stroke-dashoffset: -24; } }
+.flow.blocked { stroke: var(--red); } .legend { display: flex; flex-wrap: wrap; gap: 4px 20px; margin-top: 12px; font-size: .8125rem; color: var(--text2); } .legend i { display: inline-block; width: 22px; height: 3px; margin-right: 6px; vertical-align: middle; }
+/* details */
+.drawer { position: fixed; inset: 0 0 0 auto; z-index: 900; display: flex; flex-direction: column; width: min(500px, 94vw); background: var(--white); border-left: 1px solid var(--border2); transform: translateX(100%); visibility: hidden; transition: transform .2s ease, visibility .2s; } .drawer.open { transform: none; visibility: visible; }
+.drawer-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 20px; border-bottom: 1px solid var(--border); } .drawer-head h2 { font-size: 1.0625rem; font-weight: 600; line-height: 1.4; } .drawer-body { padding: 18px 20px; overflow-y: auto; }
+.drawer-body dl { display: grid; grid-template-columns: 128px 1fr; gap: 8px 12px; margin-bottom: 16px; } .drawer-body dt { color: var(--text2); } .drawer-body dd { overflow-wrap: anywhere; }
+.scrim { position: fixed; inset: 0; z-index: 800; display: none; background: rgba(6, 24, 18, .5); } .scrim.on { display: block; }
+#toast { position: fixed; right: 20px; bottom: 20px; z-index: 20000; display: none; max-width: min(420px, calc(100vw - 40px)); padding: 12px 16px; border-radius: 6px; background: var(--text); color: var(--white); } #toast.crit { background: #a3261a; color: #fff; }
+.donut-wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 20px; } .donut-wrap canvas { width: 130px; height: 130px; } .donut-legend div { display: flex; align-items: center; gap: 8px; margin: 4px 0; } .donut-legend i { width: 10px; height: 10px; border-radius: 2px; }
+canvas.chart { display: block; width: 100%; height: 180px; }
+/* dashboard */
+.plant { display: grid; grid-template-columns: repeat(3, 1fr); max-width: 1240px; margin: 0 auto 12px; } .plant svg { display: block; width: 100%; height: auto; cursor: pointer; } .plant text { font-family: var(--sans); }
+table.plain td { padding: 7px 4px; }
+.zones-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: var(--gap); margin-bottom: var(--gap); }
+.zone-tile { padding: 14px 16px; background: var(--white); border: 1px solid var(--border); border-radius: var(--radius); } .zt-name { display: flex; align-items: center; gap: 8px; font-weight: 600; } .zt-name i { width: 12px; height: 12px; border-radius: 3px; } .zt-row { display: flex; align-items: center; justify-content: space-between; margin-top: 6px; color: var(--text2); } .zt-cond { margin-top: 8px; }
+table.heat th { text-align: center; } table.heat th:first-child { text-align: left; } table.heat td.cell { text-align: center; border-left: 1px solid var(--border); }
+.card.research { background: var(--green-bg); border-color: var(--green-border); } .card.research .filters { gap: 6px; }
+.kv { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px 20px; } .kv b { display: block; font-size: .8125rem; font-weight: 400; color: var(--text2); }
+.demo-note { margin-bottom: var(--gap); padding: 10px 16px; background: var(--white); border: 1px solid var(--border); border-radius: var(--radius); color: var(--text2); } .demo-note strong { color: var(--text); }
+@media (max-width: 1200px) { .grid2, .grid3, .grid21 { grid-template-columns: 1fr; } }
+/* on a narrow screen the sections move to a strip at the top that scrolls sideways */
+@media (max-width: 900px) {
+  .app.on { display: block; } .side { position: static; flex-direction: row; align-items: center; width: auto; padding: 0 8px; overflow-x: auto; } .side-brand { padding: 10px 8px; } .side-brand small, .side-section, .side-footer { display: none; } .side-item { flex: none; margin: 0; min-height: 44px; }
+  .main-wrap { margin-left: 0; } .topbar { padding: 0 16px; } .search { display: none; } .content { padding: 16px; } .plant { grid-template-columns: 1fr; }
+}
+@media (max-width: 560px) { .badge-live span, .metric canvas.spark { display: none; } .drawer-body dl { grid-template-columns: 1fr; gap: 2px; } .drawer-body dd { margin-bottom: 8px; } }
+</style>
+<link rel="stylesheet" href="fonts.css">
+</head>
+<body>
+<div class="login-overlay" id="loginOverlay">
+  <div class="login-card">
+    <div class="logo"><svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#0b3b2e"/><circle cx="22.5" cy="32" r="9.6" fill="none" stroke="#fff" stroke-width="5"/><path d="M35 23.5 52 40.5v-17L35 40.5Z" fill="#22c98b" stroke="#22c98b" stroke-width="1" stroke-linejoin="round"/></svg><h1>0xPlant</h1></div>
+    <p class="tagline">Sign in to the plant console.</p>
+    <label for="loginUser">User name</label><input id="loginUser" autocomplete="username">
+    <label for="loginPass">Password</label><input id="loginPass" type="password" autocomplete="current-password">
+    <button class="btn" id="loginBtn">Sign in</button>
+    <p class="err" id="loginErr" role="alert"></p>
+    <p class="note" id="loginNote">Five wrong passwords lock the account, and every sign in is recorded.</p>
+  </div>
+</div>
+<div class="app" id="appShell">
+<div class="side">
+  <div class="side-brand"><svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#145442"/><circle cx="22.5" cy="32" r="9.6" fill="none" stroke="#fff" stroke-width="5"/><path d="M35 23.5 52 40.5v-17L35 40.5Z" fill="#22c98b" stroke="#22c98b" stroke-width="1" stroke-linejoin="round"/></svg><div><h2>0xPlant</h2><small id="ver">Console</small></div></div>
+  <div class="side-section">Overview</div>
+  <button type="button" class="side-item active" data-page="dashboard"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span class="lbl">Dashboard</span></button>
+  <div class="side-section">Infrastructure</div>
+  <button type="button" class="side-item" data-page="inventory"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="18" rx="2"/><line x1="2" y1="9" x2="22" y2="9"/><line x1="12" y1="9" x2="12" y2="21"/></svg><span class="lbl">Assets</span><span class="cnt" id="n-assets"></span></button>
+  <button type="button" class="side-item" data-page="topology"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="5" r="3"/><circle cx="5" cy="19" r="3"/><circle cx="19" cy="19" r="3"/><line x1="12" y1="8" x2="5" y2="16"/><line x1="12" y1="8" x2="19" y2="16"/></svg><span class="lbl">Topology</span></button>
+  <button type="button" class="side-item" data-page="protocols"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg><span class="lbl">Protocols</span></button>
+  <button type="button" class="side-item" data-page="zones"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/></svg><span class="lbl">Zones</span></button>
+  <div class="side-section">Operations</div>
+  <button type="button" class="side-item" data-page="process"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg><span class="lbl">Process integrity</span><span class="cnt" id="n-process"></span></button>
+  <button type="button" class="side-item" data-page="events"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg><span class="lbl">Events</span></button>
+  <button type="button" class="side-item" data-page="changes"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></svg><span class="lbl">Changes</span><span class="cnt" id="n-changes"></span></button>
+  <button type="button" class="side-item" data-page="alerts"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg><span class="lbl">Alerts</span><span class="cnt" id="n-alerts"></span></button>
+  <div class="side-section">Security</div>
+  <button type="button" class="side-item" data-page="policy"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span class="lbl">Conduit policy</span></button>
+  <button type="button" class="side-item" data-page="sensors"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="2"/><path d="M16.24 7.76a6 6 0 010 8.49m-8.48-.01a6 6 0 010-8.49m11.31-2.82a10 10 0 010 14.14m-14.14 0a10 10 0 010-14.14"/></svg><span class="lbl">Sensors</span></button>
+  <button type="button" class="side-item" data-page="audit"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg><span class="lbl">Audit log</span></button>
+  <button type="button" class="side-item" data-page="settings"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 11-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 112.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg><span class="lbl">Settings</span></button>
+  <div class="side-footer"><a href="https://github.com/SiteQ8/0xPlant">Code on GitHub</a><span>Ali AlEnezi, MIT licence</span></div>
+</div>
+<div class="main-wrap">
+  <div class="topbar">
+    <h1 class="topbar-title" id="pageTitle">Dashboard</h1>
+    <div class="search"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><input id="search" placeholder="Filter this page" aria-label="Filter this page"><kbd>/</kbd></div>
+    <div class="topbar-right">
+      <div class="badge-live" id="liveBadge"><i></i><span>Connecting</span></div>
+      <button class="iconbtn" id="themeBtn" title="Dark or light" aria-label="Switch between dark and light"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg></button>
+      <button class="user-menu" id="logoutBtn">Sign out</button>
+    </div>
+  </div>
+  <div class="content">
+    <p class="demo-note"><strong>Demo data.</strong> The assets, events and alerts are samples captured from a lab run, and the process values come from a simulated plant running in your browser. Every brand, domain and organisation is made up.</p>
+    <div class="page active" id="pg-dashboard"></div>
+    <div class="page" id="pg-inventory"></div>
+    <div class="page" id="pg-topology"></div>
+    <div class="page" id="pg-protocols"></div>
+    <div class="page" id="pg-zones"></div>
+    <div class="page" id="pg-process"></div>
+    <div class="page" id="pg-events"></div>
+    <div class="page" id="pg-changes"></div>
+    <div class="page" id="pg-alerts"></div>
+    <div class="page" id="pg-policy"></div>
+    <div class="page" id="pg-sensors"></div>
+    <div class="page" id="pg-audit"></div>
+    <div class="page" id="pg-settings"></div>
+  </div>
+</div>
+</div>
+<div class="scrim" id="scrim"></div>
+<div class="drawer" id="drawer"><div class="drawer-head"><h2 id="drawerTitle">Details</h2><button class="iconbtn" id="drawerClose" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div class="drawer-body" id="drawerBody"></div></div>
+<div id="toast"></div>
+<script src="demo-data.js"></script>
+<script src="plantsim.js"></script>
+<script src="app-live.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

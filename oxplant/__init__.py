@@ -1,4 +1,4 @@
-"""0xPlant - open source ICS/OT security monitoring and protection.
+"""0xPlant, security monitoring and protection for ICS/OT networks.
 
 Components:
   conduit    protective Modbus/TCP gateway enforcing per-source allowlists (IEC 62443 conduit)
