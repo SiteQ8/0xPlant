@@ -6,7 +6,7 @@
   const $ = (sel, el = document) => el.querySelector(sel);
   const arabic = () => root.lang === 'ar';
   const say = (pair) => pair[arabic() ? 0 : 1];
-  const TITLE = ['0xPlant، محطة مياه افتراضية للتدرب على حمايتها', '0xPlant, a simulated water works to practise defending'];
+  const TITLE = ['0xPlant، محطة مياه تعمل في متصفحك', '0xPlant, a water works that runs in your browser'];
 
   /* ---- the drawing: three sections of 400 by 248 whose pipes meet, mirrored on the Arabic page ---- */
   const W = 400;
@@ -69,9 +69,12 @@
     if (key) CASES[key].start(monitor);
     document.querySelectorAll('[data-case]').forEach((b) => { if (b.dataset.case) b.setAttribute('aria-pressed', String(b.dataset.case === key)); });
     draw(); tell();
+    const strip = $('.stages'), place = key && ($(`#${CASES[key].hit[0] || 'dial'}`)).closest('.stage');      // on a phone the sections stand in a row, so show the one that was touched
+    if (place && strip.scrollWidth > strip.clientWidth + 1) place.scrollIntoView({ inline: 'center', block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   }
   function tell() {
     const c = active && CASES[active.key];
+    $('#faults').dataset.state = !c ? 'calm' : active.after == null ? 'wait' : 'caught';
     $('.count').hidden = !c;
     const head = !c ? CALM[0] : active.after == null ? WAITING : CAUGHT(c.rule), body = !c ? CALM[1] : active.after == null ? c.wait : c.done;
     if ($('#verdict').textContent !== say(head)) $('#verdict').textContent = say(head);
@@ -115,7 +118,8 @@
   /* ---- language ---- */
   function dress() {
     document.title = say(TITLE);
-    document.querySelectorAll('a[href="about/"], a[href="about/en/"]').forEach((a) => a.setAttribute('href', arabic() ? 'about/' : 'about/en/'));
+    document.querySelectorAll('a[href^="about/"]').forEach((a) => a.setAttribute('href', a.getAttribute('href').replace(/^about\/(en\/)?/, arabic() ? 'about/' : 'about/en/')));
+    document.querySelectorAll('a[data-ar]').forEach((a) => a.setAttribute('href', arabic() ? a.dataset.ar : a.dataset.ar.replace(/ar\/$/, '')));
   }
   function speak(lang) {
     root.lang = lang; root.dir = lang === 'ar' ? 'rtl' : 'ltr';

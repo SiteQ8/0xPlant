@@ -20,9 +20,9 @@ console:
     min_severity: warning
 
 zones:
-  - {id: L1, level: 1, name: "Level 1 - Basic Control",        subnets: ["127.0.1.0/24"], color: "#EAB308"}
-  - {id: L2, level: 2, name: "Level 2 - Supervisory Control",  subnets: ["127.0.3.0/24"], color: "#10B981"}
-  - {id: L3, level: 3, name: "Level 3 - Site Operations",      subnets: ["127.0.4.0/24"], color: "#14B8A6"}
+  - {id: L1, level: 1, name: "Level 1 - Basic Control",        subnets: ["127.0.1.0/24"], color: "#8A7443"}
+  - {id: L2, level: 2, name: "Level 2 - Supervisory Control",  subnets: ["127.0.3.0/24"], color: "#2F6DB3"}
+  - {id: L3, level: 3, name: "Level 3 - Site Operations",      subnets: ["127.0.4.0/24"], color: "#5B6771"}
 
 assets:
   - {id: PLC-001, name: "Intake PLC",            type: PLC, ip: 127.0.1.10, zone: L1, ports: [5020], protocols: [Modbus/TCP], criticality: high}

@@ -3,259 +3,89 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#0b3b2e">
-<title>0xPlant، محطة مياه افتراضية للتدرب على حمايتها</title>
-<meta name="description" content="محطة مياه افتراضية فيها ثلاث وحدات تحكم تتحدث Modbus/TCP، ومعها قنوات تفحص كل طلب ولوحة تكشف العطل والعبث. A simulated water works with three Modbus/TCP controllers, conduits that inspect every request and a console that catches faults and tampering.">
+<meta name="theme-color" content="#1d2126">
+<title>0xPlant، محطة مياه تعمل في متصفحك</title>
+<meta name="description" content="محطة مياه تعمل في متصفحك، أحدث فيها عطلا وانظر بعد كم ثانية ينكشف. A water works that runs in your browser. Break something, and see how many seconds pass before it is noticed.">
+<link rel="canonical" href="https://0xplant.3li.info/">
 <meta property="og:title" content="0xPlant">
-<meta property="og:description" content="A simulated water works to practise defending, with the conduits and the console that guard it.">
+<meta property="og:description" content="A water works that runs in your browser. Break something, and see how many seconds pass before it is noticed.">
 <meta property="og:url" content="https://0xplant.3li.info/">
 <link rel="stylesheet" href="fonts.css">
 <link rel="stylesheet" href="site.css">
 <script>try{if(localStorage.getItem('0xplant-lang')==='en'){document.documentElement.lang='en';document.documentElement.dir='ltr'}}catch(e){}</script>
 <link rel="icon" type="image/svg+xml" href="about/mark.svg">
-<meta property="og:image" content="https://0xplant.3li.info/about/share.jpg">
+<meta property="og:image" content="https://0xplant.3li.info/about/share-ar.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="about/guide.css">
 </head>
 <body>
-<a class="skip" href="#main"><span data-l="ar" lang="ar">انتقل إلى المحتوى</span><span data-l="en" lang="en">Skip to the content</span></a>
-<header class="top">
-  <div class="wrap">
-    <a class="brand" href="./"><svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#0f4a3a"/><circle cx="22.5" cy="32" r="9.6" fill="none" stroke="#fff" stroke-width="5"/><path d="M35 23.5 52 40.5v-17L35 40.5Z" fill="#22c98b"/></svg> 0xPlant</a>
-    <nav aria-label="Page">
-      <a href="#policy"><span data-l="ar" lang="ar">القنوات</span><span data-l="en" lang="en">Conduits</span></a>
-      <a href="#times"><span data-l="ar" lang="ar">أزمنة الكشف</span><span data-l="en" lang="en">Detection times</span></a>
-      <a href="#tries"><span data-l="ar" lang="ar">التجارب</span><span data-l="en" lang="en">Exercises</span></a>
-      <a href="#run"><span data-l="ar" lang="ar">التشغيل</span><span data-l="en" lang="en">Run it</span></a>
-    </nav>
-    <div class="side">
-      <a class="top-link sq-l" href="about/"><span data-l="ar" lang="ar">عن الأداة</span><span data-l="en" lang="en">About</span></a>
-      <button type="button" class="top-link sq-l" data-tour><span data-l="ar" lang="ar">جولة</span><span data-l="en" lang="en">Tour</span></button>
-      <a class="top-link code" href="https://github.com/SiteQ8/0xPlant">GitHub</a>
-      <button class="top-link" id="lang" type="button"><span data-l="ar" lang="en">English</span><span data-l="en" lang="ar">العربية</span></button>
-    </div>
-  </div>
+<a class="skip" href="#plant"><span data-l="ar" lang="ar">انتقل إلى المحطة</span><span data-l="en" lang="en">Skip to the plant</span></a>
+<header>
+  <h1 dir="ltr">0xPlant</h1>
+  <p class="line"><span data-l="ar" lang="ar">محطة مياه تعمل الآن في متصفحك، أحدث فيها عطلا وانظر بعد كم ثانية ينكشف.</span><span data-l="en" lang="en">A water works is running in your browser. Break something, and see how many seconds pass before it is noticed.</span></p>
+  <nav>
+    <a class="sq-l" href="about/"><span data-l="ar" lang="ar">كيف يعمل</span><span data-l="en" lang="en">How it works</span></a>
+    <button type="button" class="sq-l" data-tour><span data-l="ar" lang="ar">جولة</span><span data-l="en" lang="en">Tour</span></button>
+    <a href="https://github.com/SiteQ8/0xPlant">GitHub</a>
+    <button id="lang" type="button"><span data-l="ar" lang="en">English</span><span data-l="en" lang="ar">العربية</span></button>
+  </nav>
 </header>
 
-<main id="main">
-  <section class="deck">
-    <div class="wrap intro">
-      <h1><span data-l="ar" lang="ar">محطة مياه افتراضية تتدرب على حمايتها</span><span data-l="en" lang="en">A simulated water works to practise defending</span></h1>
-      <div>
-        <p class="lead"><span data-l="ar" lang="ar">ثلاث وحدات تحكم مبرمجة (PLC) تتحدث بروتوكول Modbus/TCP كما في المحطات الحقيقية، وأمام كل واحدة منها قناة تقرأ كل طلب وترفض ما لا تسمح به السياسة، وفوقها لوحة مراقبة تكشف العطل والعبث.</span><span data-l="en" lang="en">Three programmable controllers speak Modbus/TCP the way they do in a real plant. In front of each one a conduit reads every request and refuses what the policy does not allow, and a console above them catches faults and tampering.</span></p>
-        <p class="go"><a class="btn" href="console.html"><span data-l="ar" lang="ar">ادخل لوحة المراقبة</span><span data-l="en" lang="en">Open the console</span></a> <a class="btn line" href="hmi.html"><span data-l="ar" lang="ar">ادخل شاشة المشغل</span><span data-l="en" lang="en">Open the operator screen</span></a></p>
-      </div>
-    </div>
-
-    <div class="wrap plant" id="plant">
-      <div class="plant-head">
-        <h2><span data-l="ar" lang="ar">المحطة تعمل الآن في متصفحك</span><span data-l="en" lang="en">The plant is running in your browser</span></h2>
-        <p><span data-l="ar" lang="ar">هي محاكاة، وساعتها أسرع من ساعتك ستين مرة، فيظهر أثر كل عطل خلال ثوان.</span><span data-l="en" lang="en">It is a simulation, and its clock runs sixty times faster than yours, so a fault shows within seconds.</span></p>
-      </div>
-      <div class="stages">
-        <div class="stage" data-stage="PLC-001">
-          <h3><span data-l="ar" lang="ar">المأخذ</span><span data-l="en" lang="en">Intake</span> <span class="plc">PLC-001</span></h3>
-          <svg viewBox="0 0 400 248" role="img"></svg>
-          <div class="meter" data-meter="level" data-lo="8" data-hi="92" data-top="100">
-            <p><span><span data-l="ar" lang="ar">مستوى خزان المأخذ</span><span data-l="en" lang="en">Intake tank level</span></span> <b data-now></b></p>
-            <div class="scale"><i class="safe" style="inset-inline-start:8%;inline-size:84%"></i><i class="now"></i></div>
-            <p class="safe-text"><span data-l="ar" lang="ar">الآمن من 8 إلى <bdi dir="ltr">92%</bdi></span><span data-l="en" lang="en">Safe from 8 to 92%</span></p>
-          </div>
-        </div>
-        <div class="stage" data-stage="PLC-002">
-          <h3><span data-l="ar" lang="ar">المعالجة</span><span data-l="en" lang="en">Treatment</span> <span class="plc">PLC-002</span></h3>
-          <svg viewBox="0 0 400 248" role="img"></svg>
-          <div class="meter" data-meter="chlorine" data-lo="0.3" data-hi="3" data-top="4">
-            <p><span><span data-l="ar" lang="ar">الكلور في الماء</span><span data-l="en" lang="en">Chlorine in the water</span></span> <b data-now></b></p>
-            <div class="scale"><i class="safe" style="inset-inline-start:7.5%;inline-size:67.5%"></i><i class="now"></i></div>
-            <p class="safe-text"><span data-l="ar" lang="ar">الآمن من 0.3 إلى 3 ملغم/لتر</span><span data-l="en" lang="en">Safe from 0.3 to 3 mg/L</span></p>
-          </div>
-        </div>
-        <div class="stage" data-stage="PLC-003">
-          <h3><span data-l="ar" lang="ar">التوزيع</span><span data-l="en" lang="en">Distribution</span> <span class="plc">PLC-003</span></h3>
-          <svg viewBox="0 0 400 248" role="img"></svg>
-          <div class="meter" data-meter="pressure" data-lo="2.5" data-hi="5.5" data-top="8">
-            <p><span><span data-l="ar" lang="ar">ضغط الشبكة</span><span data-l="en" lang="en">Network pressure</span></span> <b data-now></b></p>
-            <div class="scale"><i class="safe" style="inset-inline-start:31.25%;inline-size:37.5%"></i><i class="now"></i></div>
-            <p class="safe-text"><span data-l="ar" lang="ar">الآمن من 2.5 إلى 5.5 بار</span><span data-l="en" lang="en">Safe from 2.5 to 5.5 bar</span></p>
-          </div>
+<main id="plant">
+    <div class="stages">
+      <div class="stage" data-stage="PLC-001">
+        <h3><span data-l="ar" lang="ar">المأخذ</span><span data-l="en" lang="en">Intake</span> <span class="plc">PLC-001</span></h3>
+        <svg viewBox="0 0 400 248" role="img"></svg>
+        <div class="meter" data-meter="level" data-lo="8" data-hi="92" data-top="100">
+          <p><span><span data-l="ar" lang="ar">مستوى خزان المأخذ</span><span data-l="en" lang="en">Intake tank level</span></span> <b data-now></b></p>
+          <div class="scale"><i class="safe" style="inset-inline-start:8%;inline-size:84%"></i><i class="now"></i></div>
+          <p class="safe-text"><span data-l="ar" lang="ar">الآمن من 8 إلى <bdi dir="ltr">92%</bdi></span><span data-l="en" lang="en">Safe from 8 to 92%</span></p>
         </div>
       </div>
-      <noscript><img src="screenshots/hmi.png" alt="The operator screen of the simulated plant" width="2160" height="1350"></noscript>
-      <div class="faults" id="faults">
-        <h3><span data-l="ar" lang="ar">أحدث عطلا وراقب متى تكشفه الأداة</span><span data-l="en" lang="en">Cause a fault and see when it is caught</span></h3>
-        <div class="choices">
-          <button type="button" data-case="chlorine" aria-pressed="false"><span data-l="ar" lang="ar">أوقف مضخة الكلور</span><span data-l="en" lang="en">Stop the chlorine pump</span></button>
-          <button type="button" data-case="freeze" aria-pressed="false"><span data-l="ar" lang="ar">جمد قراءة الخزان وأوقف مضخته</span><span data-l="en" lang="en">Freeze the tank reading and stop its pump</span></button>
-          <button type="button" data-case="pressure" aria-pressed="false"><span data-l="ar" lang="ar">زد قراءة الضغط 2.5 بار</span><span data-l="en" lang="en">Add 2.5 bar to the pressure reading</span></button>
-          <button type="button" data-case="limit" aria-pressed="false"><span data-l="ar" lang="ar">اخفض الحد الأعلى للكلور</span><span data-l="en" lang="en">Lower the chlorine limit</span></button>
-          <button type="button" data-case="cutoff" aria-pressed="false"><span data-l="ar" lang="ar">افصل وحدة التوزيع</span><span data-l="en" lang="en">Cut off the distribution controller</span></button>
-          <button type="button" class="back" data-case=""><span data-l="ar" lang="ar">أعد المحطة كما كانت</span><span data-l="en" lang="en">Put the plant back</span></button>
+      <div class="stage" data-stage="PLC-002">
+        <h3><span data-l="ar" lang="ar">المعالجة</span><span data-l="en" lang="en">Treatment</span> <span class="plc">PLC-002</span></h3>
+        <svg viewBox="0 0 400 248" role="img"></svg>
+        <div class="meter" data-meter="chlorine" data-lo="0.3" data-hi="3" data-top="4">
+          <p><span><span data-l="ar" lang="ar">الكلور في الماء</span><span data-l="en" lang="en">Chlorine in the water</span></span> <b data-now></b></p>
+          <div class="scale"><i class="safe" style="inset-inline-start:7.5%;inline-size:67.5%"></i><i class="now"></i></div>
+          <p class="safe-text"><span data-l="ar" lang="ar">الآمن من 0.3 إلى 3 ملغم/لتر</span><span data-l="en" lang="en">Safe from 0.3 to 3 mg/L</span></p>
         </div>
-        <div class="verdict">
-          <p class="count" aria-hidden="true" hidden><b id="count">0</b> <span data-l="ar" lang="ar">بالثواني</span><span data-l="en" lang="en" id="unit">seconds</span></p>
-          <p role="status"><b id="verdict"></b> <span id="reason"></span></p>
+      </div>
+      <div class="stage" data-stage="PLC-003">
+        <h3><span data-l="ar" lang="ar">التوزيع</span><span data-l="en" lang="en">Distribution</span> <span class="plc">PLC-003</span></h3>
+        <svg viewBox="0 0 400 248" role="img"></svg>
+        <div class="meter" data-meter="pressure" data-lo="2.5" data-hi="5.5" data-top="8">
+          <p><span><span data-l="ar" lang="ar">ضغط الشبكة</span><span data-l="en" lang="en">Network pressure</span></span> <b data-now></b></p>
+          <div class="scale"><i class="safe" style="inset-inline-start:31.25%;inline-size:37.5%"></i><i class="now"></i></div>
+          <p class="safe-text"><span data-l="ar" lang="ar">الآمن من 2.5 إلى 5.5 بار</span><span data-l="en" lang="en">Safe from 2.5 to 5.5 bar</span></p>
         </div>
       </div>
     </div>
-  </section>
-
-  <section class="wrap part" id="policy">
-    <div class="beside">
-      <div>
-        <h2><span data-l="ar" lang="ar">لا يصل طلب إلى وحدة التحكم إلا عبر قناة</span><span data-l="en" lang="en">No request reaches a controller except through a conduit</span></h2>
-        <p><span data-l="ar" lang="ar">القناة (conduit) في معيار IEC 62443 هي مسار الاتصال المضبوط بين منطقتين، وهي هنا برنامج يقرأ كل طلب Modbus قبل وصوله، فيقارن مصدره ونوعه والسجلات التي يطلبها بسياسة مكتوبة، ثم يرفض كل ما لم تذكره السياسة.</span><span data-l="en" lang="en">In IEC 62443 a conduit is the controlled path between two zones. Here it is a program that reads every Modbus request before it arrives and compares its source, its type and the registers it asks for with a written policy. Whatever the policy does not mention is refused.</span></p>
-        <p><span data-l="ar" lang="ar">يعود إلى المصدر المرفوض رد Modbus صريح، ويظهر التنبيه في لوحة المراقبة.</span><span data-l="en" lang="en">The refused source gets a plain Modbus exception back, and the alert appears in the console.</span></p>
-      </div>
-      <figure class="file">
-        <pre dir="ltr"><code>- id: CONDUIT-002
-  asset: PLC-002
-  listen:   {host: 10.10.3.11, port: 502}
-  upstream: {host: 10.10.1.11, port: 502}
-  default: deny
-  max_rps: 60
-  rules:
-    - asset: HMI-001
-      allow: [read]
-      writes: {holding: ["100-119"], coils: ["0-7"]}
-    - asset: EWS-001
-      allow: [read, write, identification]
-    - asset: OXP-CONSOLE
-      allow: [read, identification]</code></pre>
-        <figcaption><span data-l="ar" lang="ar">سياسة القناة التي أمام وحدة المعالجة، من الملف <bdi dir="ltr">config/oxplant.docker.yaml</bdi></span><span data-l="en" lang="en">The policy of the conduit in front of the treatment controller, from config/oxplant.docker.yaml</span></figcaption>
-      </figure>
+    <noscript><img src="screenshots/hmi.png" alt="The operator screen of the simulated plant" width="2160" height="1350"></noscript>
+  <section class="faults" id="faults">
+    <h2><span data-l="ar" lang="ar">أحدث عطلا</span><span data-l="en" lang="en">Break something</span></h2>
+    <div class="choices">
+      <button type="button" data-case="chlorine" aria-pressed="false"><span data-l="ar" lang="ar">أوقف مضخة الكلور</span><span data-l="en" lang="en">Stop the chlorine pump</span></button>
+      <button type="button" data-case="freeze" aria-pressed="false"><span data-l="ar" lang="ar">جمد قراءة الخزان وأوقف مضخته</span><span data-l="en" lang="en">Freeze the tank reading and stop its pump</span></button>
+      <button type="button" data-case="pressure" aria-pressed="false"><span data-l="ar" lang="ar">زد قراءة الضغط 2.5 بار</span><span data-l="en" lang="en">Add 2.5 bar to the pressure reading</span></button>
+      <button type="button" data-case="limit" aria-pressed="false"><span data-l="ar" lang="ar">اخفض الحد الأعلى للكلور</span><span data-l="en" lang="en">Lower the chlorine limit</span></button>
+      <button type="button" data-case="cutoff" aria-pressed="false"><span data-l="ar" lang="ar">افصل وحدة التوزيع</span><span data-l="en" lang="en">Cut off the distribution controller</span></button>
+      <button type="button" class="back" data-case=""><span data-l="ar" lang="ar">أعد المحطة كما كانت</span><span data-l="en" lang="en">Put the plant back</span></button>
     </div>
-        <table class="answers">
-          <caption><span data-l="ar" lang="ar">جواب هذه السياسة لكل من يطلب من وحدة المعالجة شيئا</span><span data-l="en" lang="en">How this policy answers each source that asks the treatment controller for something</span></caption>
-          <thead><tr><th scope="col"><span data-l="ar" lang="ar">المصدر</span><span data-l="en" lang="en">Source</span></th><th scope="col"><span data-l="ar" lang="ar">قراءة القيم</span><span data-l="en" lang="en">Read the values</span></th><th scope="col"><span data-l="ar" lang="ar">تغيير القيمة المضبوطة للكلور</span><span data-l="en" lang="en">Change the chlorine setpoint</span></th><th scope="col"><span data-l="ar" lang="ar">تغيير الحد الأعلى للكلور</span><span data-l="en" lang="en">Change the chlorine limit</span></th><th scope="col"><span data-l="ar" lang="ar">قراءة هوية وحدة التحكم</span><span data-l="en" lang="en">Read the identity of the controller</span></th></tr></thead>
-          <tbody>
-          <tr><th scope="row"><span data-l="ar" lang="ar">شاشة المشغل</span><span data-l="en" lang="en">Operator screen</span></th>
-            <td class="yes"><span class="ask"><span data-l="ar" lang="ar">قراءة القيم</span><span data-l="en" lang="en">Read the values</span></span><b><span data-l="ar" lang="ar">مسموح</span><span data-l="en" lang="en">Allowed</span></b></td>
-            <td class="yes"><span class="ask"><span data-l="ar" lang="ar">تغيير القيمة المضبوطة للكلور</span><span data-l="en" lang="en">Change the chlorine setpoint</span></span><b><span data-l="ar" lang="ar">مسموح</span><span data-l="en" lang="en">Allowed</span></b></td>
-            <td class="no"><span class="ask"><span data-l="ar" lang="ar">تغيير الحد الأعلى للكلور</span><span data-l="en" lang="en">Change the chlorine limit</span></span><b><span data-l="ar" lang="ar">مرفوض</span><span data-l="en" lang="en">Refused</span></b> <code>OXP-002</code></td>
-            <td class="no"><span class="ask"><span data-l="ar" lang="ar">قراءة هوية وحدة التحكم</span><span data-l="en" lang="en">Read the identity of the controller</span></span><b><span data-l="ar" lang="ar">مرفوض</span><span data-l="en" lang="en">Refused</span></b> <code>OXP-001</code></td>
-          </tr>
-          <tr><th scope="row"><span data-l="ar" lang="ar">محطة المهندس</span><span data-l="en" lang="en">Engineering station</span></th>
-            <td class="yes"><span class="ask"><span data-l="ar" lang="ar">قراءة القيم</span><span data-l="en" lang="en">Read the values</span></span><b><span data-l="ar" lang="ar">مسموح</span><span data-l="en" lang="en">Allowed</span></b></td>
-            <td class="yes"><span class="ask"><span data-l="ar" lang="ar">تغيير القيمة المضبوطة للكلور</span><span data-l="en" lang="en">Change the chlorine setpoint</span></span><b><span data-l="ar" lang="ar">مسموح</span><span data-l="en" lang="en">Allowed</span></b></td>
-            <td class="yes"><span class="ask"><span data-l="ar" lang="ar">تغيير الحد الأعلى للكلور</span><span data-l="en" lang="en">Change the chlorine limit</span></span><b><span data-l="ar" lang="ar">مسموح، ويفتح سجل تغيير</span><span data-l="en" lang="en">Allowed, and opens a change record</span></b> <code>OXP-006</code></td>
-            <td class="yes"><span class="ask"><span data-l="ar" lang="ar">قراءة هوية وحدة التحكم</span><span data-l="en" lang="en">Read the identity of the controller</span></span><b><span data-l="ar" lang="ar">مسموح</span><span data-l="en" lang="en">Allowed</span></b></td>
-          </tr>
-          <tr><th scope="row"><span data-l="ar" lang="ar">لوحة المراقبة</span><span data-l="en" lang="en">Console</span></th>
-            <td class="yes"><span class="ask"><span data-l="ar" lang="ar">قراءة القيم</span><span data-l="en" lang="en">Read the values</span></span><b><span data-l="ar" lang="ar">مسموح</span><span data-l="en" lang="en">Allowed</span></b></td>
-            <td class="no"><span class="ask"><span data-l="ar" lang="ar">تغيير القيمة المضبوطة للكلور</span><span data-l="en" lang="en">Change the chlorine setpoint</span></span><b><span data-l="ar" lang="ar">مرفوض</span><span data-l="en" lang="en">Refused</span></b> <code>OXP-001</code></td>
-            <td class="no"><span class="ask"><span data-l="ar" lang="ar">تغيير الحد الأعلى للكلور</span><span data-l="en" lang="en">Change the chlorine limit</span></span><b><span data-l="ar" lang="ar">مرفوض</span><span data-l="en" lang="en">Refused</span></b> <code>OXP-001</code></td>
-            <td class="yes"><span class="ask"><span data-l="ar" lang="ar">قراءة هوية وحدة التحكم</span><span data-l="en" lang="en">Read the identity of the controller</span></span><b><span data-l="ar" lang="ar">مسموح</span><span data-l="en" lang="en">Allowed</span></b></td>
-          </tr>
-          <tr><th scope="row"><span data-l="ar" lang="ar">جهاز ليس في السياسة</span><span data-l="en" lang="en">A host not in the policy</span></th>
-            <td class="no"><span class="ask"><span data-l="ar" lang="ar">قراءة القيم</span><span data-l="en" lang="en">Read the values</span></span><b><span data-l="ar" lang="ar">مرفوض</span><span data-l="en" lang="en">Refused</span></b> <code>OXP-003</code></td>
-            <td class="no"><span class="ask"><span data-l="ar" lang="ar">تغيير القيمة المضبوطة للكلور</span><span data-l="en" lang="en">Change the chlorine setpoint</span></span><b><span data-l="ar" lang="ar">مرفوض</span><span data-l="en" lang="en">Refused</span></b> <code>OXP-003</code></td>
-            <td class="no"><span class="ask"><span data-l="ar" lang="ar">تغيير الحد الأعلى للكلور</span><span data-l="en" lang="en">Change the chlorine limit</span></span><b><span data-l="ar" lang="ar">مرفوض</span><span data-l="en" lang="en">Refused</span></b> <code>OXP-003</code></td>
-            <td class="no"><span class="ask"><span data-l="ar" lang="ar">قراءة هوية وحدة التحكم</span><span data-l="en" lang="en">Read the identity of the controller</span></span><b><span data-l="ar" lang="ar">مرفوض</span><span data-l="en" lang="en">Refused</span></b> <code>OXP-003</code></td>
-          </tr>
-          </tbody>
-        </table>
-  </section>
-
-  <section class="tint" id="times">
-    <div class="wrap part">
-      <h2><span data-l="ar" lang="ar">ما ترفضه القناة تعرفه في لحظته، وما يصيب الماء يحتاج وقتا</span><span data-l="en" lang="en">What a conduit refuses is known at once. What shows in the water takes time</span></h2>
-      <p class="text"><span data-l="ar" lang="ar">شغلنا في المختبر يوم 22 ديسمبر 2026 ثلاث عشرة حالة، ثلاث مرات لكل حالة، فكشفت كلها في كل مرة، ولم يظهر تنبيه كاذب في فترة الهدوء التي سبقتها.</span><span data-l="en" lang="en">On 22 December 2026 we ran thirteen cases in the lab, three times each. All of them were caught every time, and no false alert appeared in the quiet period before them.</span></p>
-        <table class="times">
-          <caption><span data-l="ar" lang="ar">الثواني من وقوع الحالة إلى ظهور تنبيهها</span><span data-l="en" lang="en">Seconds from the event to its alert</span></caption>
-          <thead><tr><th scope="col"><span data-l="ar" lang="ar">الحالة</span><span data-l="en" lang="en">Case</span></th><th scope="col"><span data-l="ar" lang="ar">القاعدة</span><span data-l="en" lang="en">Rule</span></th><th scope="col"><span data-l="ar" lang="ar">أسرع مرة</span><span data-l="en" lang="en">Fastest</span></th><th scope="col"><span data-l="ar" lang="ar">أبطأ مرة</span><span data-l="en" lang="en">Slowest</span></th><td class="len" aria-hidden="true"><div class="axis"><span>0</span><span>20</span><span>40</span></div></td></tr></thead>
-          <tbody>
-          <tr><td class="case"><span data-l="ar" lang="ar">شاشة المشغل تسأل وحدة التحكم عن هويتها</span><span data-l="en" lang="en">The operator screen asks a controller for its identity</span></td><td class="rule"><code>OXP-001</code></td><td class="sec"><span class="ask"><span data-l="ar" lang="ar">أسرع مرة</span><span data-l="en" lang="en">Fastest</span></span> 0.001</td><td class="sec most"><span class="ask"><span data-l="ar" lang="ar">أبطأ مرة</span><span data-l="en" lang="en">Slowest</span></span> 0.001</td><td class="len" aria-hidden="true"><div><b style="inset-inline-start:0.00%;inline-size:0.00%"></b><i style="inset-inline-start:0.00%"></i><i style="inset-inline-start:0.00%"></i><i style="inset-inline-start:0.00%"></i></div></td></tr>
-          <tr><td class="case"><span data-l="ar" lang="ar">شاشة المشغل تكتب في سجل هندسي</span><span data-l="en" lang="en">The operator screen writes to an engineering register</span></td><td class="rule"><code>OXP-002</code></td><td class="sec"><span class="ask"><span data-l="ar" lang="ar">أسرع مرة</span><span data-l="en" lang="en">Fastest</span></span> 0.001</td><td class="sec most"><span class="ask"><span data-l="ar" lang="ar">أبطأ مرة</span><span data-l="en" lang="en">Slowest</span></span> 0.001</td><td class="len" aria-hidden="true"><div><b style="inset-inline-start:0.00%;inline-size:0.00%"></b><i style="inset-inline-start:0.00%"></i><i style="inset-inline-start:0.00%"></i><i style="inset-inline-start:0.00%"></i></div></td></tr>
-          <tr><td class="case"><span data-l="ar" lang="ar">جهاز ليس في السياسة يقرأ من وحدة التحكم</span><span data-l="en" lang="en">A host outside the policy reads a controller</span></td><td class="rule"><code>OXP-003</code></td><td class="sec"><span class="ask"><span data-l="ar" lang="ar">أسرع مرة</span><span data-l="en" lang="en">Fastest</span></span> 0.001</td><td class="sec most"><span class="ask"><span data-l="ar" lang="ar">أبطأ مرة</span><span data-l="en" lang="en">Slowest</span></span> 0.001</td><td class="len" aria-hidden="true"><div><b style="inset-inline-start:0.00%;inline-size:0.00%"></b><i style="inset-inline-start:0.00%"></i><i style="inset-inline-start:0.00%"></i><i style="inset-inline-start:0.00%"></i></div></td></tr>
-          <tr><td class="case"><span data-l="ar" lang="ar">جهاز مجهول ينشر على وسيط MQTT</span><span data-l="en" lang="en">An unknown device publishes to the MQTT broker</span></td><td class="rule"><code>OXP-019</code></td><td class="sec"><span class="ask"><span data-l="ar" lang="ar">أسرع مرة</span><span data-l="en" lang="en">Fastest</span></span> 0.001</td><td class="sec most"><span class="ask"><span data-l="ar" lang="ar">أبطأ مرة</span><span data-l="en" lang="en">Slowest</span></span> 0.002</td><td class="len" aria-hidden="true"><div><b style="inset-inline-start:0.00%;inline-size:0.00%"></b><i style="inset-inline-start:0.00%"></i><i style="inset-inline-start:0.00%"></i><i style="inset-inline-start:0.00%"></i></div></td></tr>
-          <tr><td class="case"><span data-l="ar" lang="ar">مصدر مسموح له يقرأ سجلات لم يقرأها من قبل</span><span data-l="en" lang="en">A permitted source reads registers it never read before</span></td><td class="rule"><code>OXP-017</code></td><td class="sec"><span class="ask"><span data-l="ar" lang="ar">أسرع مرة</span><span data-l="en" lang="en">Fastest</span></span> 0.002</td><td class="sec most"><span class="ask"><span data-l="ar" lang="ar">أبطأ مرة</span><span data-l="en" lang="en">Slowest</span></span> 0.004</td><td class="len" aria-hidden="true"><div><b style="inset-inline-start:0.00%;inline-size:0.01%"></b><i style="inset-inline-start:0.00%"></i><i style="inset-inline-start:0.01%"></i><i style="inset-inline-start:0.01%"></i></div></td></tr>
-          <tr><td class="case"><span data-l="ar" lang="ar">المهندس يغير حد الإيقاف التلقائي</span><span data-l="en" lang="en">An engineer changes an interlock limit</span></td><td class="rule"><code>OXP-006</code></td><td class="sec"><span class="ask"><span data-l="ar" lang="ar">أسرع مرة</span><span data-l="en" lang="en">Fastest</span></span> 0.79</td><td class="sec most"><span class="ask"><span data-l="ar" lang="ar">أبطأ مرة</span><span data-l="en" lang="en">Slowest</span></span> 1.09</td><td class="len" aria-hidden="true"><div><b style="inset-inline-start:1.96%;inline-size:0.76%"></b><i style="inset-inline-start:1.96%"></i><i style="inset-inline-start:2.71%"></i><i style="inset-inline-start:2.72%"></i></div></td></tr>
-          <tr><td class="case"><span data-l="ar" lang="ar">المشغل يغير قيمة مضبوطة</span><span data-l="en" lang="en">An operator changes a setpoint</span></td><td class="rule"><code>OXP-013</code></td><td class="sec"><span class="ask"><span data-l="ar" lang="ar">أسرع مرة</span><span data-l="en" lang="en">Fastest</span></span> 0.26</td><td class="sec most"><span class="ask"><span data-l="ar" lang="ar">أبطأ مرة</span><span data-l="en" lang="en">Slowest</span></span> 1.97</td><td class="len" aria-hidden="true"><div><b style="inset-inline-start:0.64%;inline-size:4.29%"></b><i style="inset-inline-start:0.64%"></i><i style="inset-inline-start:1.98%"></i><i style="inset-inline-start:4.93%"></i></div></td></tr>
-          <tr><td class="case"><span data-l="ar" lang="ar">القناة تجد أن وحدة التحكم لا تجيب</span><span data-l="en" lang="en">A conduit finds its controller not answering</span></td><td class="rule"><code>OXP-016</code></td><td class="sec"><span class="ask"><span data-l="ar" lang="ar">أسرع مرة</span><span data-l="en" lang="en">Fastest</span></span> 0.70</td><td class="sec most"><span class="ask"><span data-l="ar" lang="ar">أبطأ مرة</span><span data-l="en" lang="en">Slowest</span></span> 2.21</td><td class="len" aria-hidden="true"><div><b style="inset-inline-start:1.76%;inline-size:3.77%"></b><i style="inset-inline-start:1.76%"></i><i style="inset-inline-start:1.97%"></i><i style="inset-inline-start:5.53%"></i></div></td></tr>
-          <tr><td class="case"><span data-l="ar" lang="ar">قراءة الخزان جامدة ومضخته متوقفة</span><span data-l="en" lang="en">The tank reading is frozen while its pump is stopped</span></td><td class="rule"><code>OXP-018</code></td><td class="sec"><span class="ask"><span data-l="ar" lang="ar">أسرع مرة</span><span data-l="en" lang="en">Fastest</span></span> 3.96</td><td class="sec most"><span class="ask"><span data-l="ar" lang="ar">أبطأ مرة</span><span data-l="en" lang="en">Slowest</span></span> 5.21</td><td class="len" aria-hidden="true"><div><b style="inset-inline-start:9.91%;inline-size:3.12%"></b><i style="inset-inline-start:9.91%"></i><i style="inset-inline-start:11.95%"></i><i style="inset-inline-start:13.03%"></i></div></td></tr>
-          <tr><td class="case"><span data-l="ar" lang="ar">لوحة المراقبة تلاحظ أن وحدة التحكم سكتت</span><span data-l="en" lang="en">The console notices that a controller went silent</span></td><td class="rule"><code>OXP-007</code></td><td class="sec"><span class="ask"><span data-l="ar" lang="ar">أسرع مرة</span><span data-l="en" lang="en">Fastest</span></span> 6.28</td><td class="sec most"><span class="ask"><span data-l="ar" lang="ar">أبطأ مرة</span><span data-l="en" lang="en">Slowest</span></span> 6.45</td><td class="len" aria-hidden="true"><div><b style="inset-inline-start:15.70%;inline-size:0.42%"></b><i style="inset-inline-start:15.70%"></i><i style="inset-inline-start:16.09%"></i><i style="inset-inline-start:16.12%"></i></div></td></tr>
-          <tr><td class="case"><span data-l="ar" lang="ar">وحدة التحكم تعرض إصدارا آخر من برنامجها</span><span data-l="en" lang="en">A controller reports another firmware version</span></td><td class="rule"><code>OXP-008</code></td><td class="sec"><span class="ask"><span data-l="ar" lang="ar">أسرع مرة</span><span data-l="en" lang="en">Fastest</span></span> 5.68</td><td class="sec most"><span class="ask"><span data-l="ar" lang="ar">أبطأ مرة</span><span data-l="en" lang="en">Slowest</span></span> 25.55</td><td class="len" aria-hidden="true"><div><b style="inset-inline-start:14.20%;inline-size:49.68%"></b><i style="inset-inline-start:14.20%"></i><i style="inset-inline-start:60.59%"></i><i style="inset-inline-start:63.88%"></i></div></td></tr>
-          <tr><td class="case"><span data-l="ar" lang="ar">مضخة الكلور تتوقف</span><span data-l="en" lang="en">The chlorine pump stops</span></td><td class="rule"><code>OXP-005</code></td><td class="sec"><span class="ask"><span data-l="ar" lang="ar">أسرع مرة</span><span data-l="en" lang="en">Fastest</span></span> 22.97</td><td class="sec most"><span class="ask"><span data-l="ar" lang="ar">أبطأ مرة</span><span data-l="en" lang="en">Slowest</span></span> 25.99</td><td class="len" aria-hidden="true"><div><b style="inset-inline-start:57.43%;inline-size:7.54%"></b><i style="inset-inline-start:57.43%"></i><i style="inset-inline-start:62.67%"></i><i style="inset-inline-start:64.97%"></i></div></td></tr>
-          <tr><td class="case"><span data-l="ar" lang="ar">جهاز Modbus مجهول يظهر في شبكة التحكم</span><span data-l="en" lang="en">An unknown Modbus device appears on the control network</span></td><td class="rule"><code>OXP-009</code></td><td class="sec"><span class="ask"><span data-l="ar" lang="ar">أسرع مرة</span><span data-l="en" lang="en">Fastest</span></span> 4.09</td><td class="sec most"><span class="ask"><span data-l="ar" lang="ar">أبطأ مرة</span><span data-l="en" lang="en">Slowest</span></span> 34.84</td><td class="len" aria-hidden="true"><div><b style="inset-inline-start:10.23%;inline-size:76.87%"></b><i style="inset-inline-start:10.23%"></i><i style="inset-inline-start:10.49%"></i><i style="inset-inline-start:87.11%"></i></div></td></tr>
-          </tbody>
-        </table>
-      <p class="text"><span data-l="ar" lang="ar">تقرأ لوحة المراقبة القيم كل ثانيتين وهوية الأجهزة كل 30 ثانية، ويمسح الجرد الشبكة كل 60 ثانية، لذلك يختلف الزمن من مرة إلى أخرى، وهذه أزمنة المختبر بشبكته وقنواته، أما الثواني في المحطة أعلاه فيعدها متصفحك وحده.</span><span data-l="en" lang="en">The console reads the values every 2 seconds and the identity of the devices every 30, and the inventory scans the network every 60, which is why the times differ between runs. These are times from the lab with its network and conduits. The seconds in the plant above are counted in your browser alone.</span></p>
-      <p class="text"><span data-l="ar" lang="ar"><a href="https://github.com/SiteQ8/0xPlant/blob/main/docs/research/methodology.md">طريقة القياس</a> و<a href="https://github.com/SiteQ8/0xPlant/blob/main/research/results/sample-20261222T151650Z.md">التقرير كاملا</a> على GitHub، ويعيد الأمر <bdi dir="ltr"><code>python research/run_experiments.py --runs 3</code></bdi> التجربة على جهازك.</span><span data-l="en" lang="en"><a href="https://github.com/SiteQ8/0xPlant/blob/main/docs/research/methodology.md">How it is measured</a> and <a href="https://github.com/SiteQ8/0xPlant/blob/main/research/results/sample-20261222T151650Z.md">the full report</a> are on GitHub. The command <code>python research/run_experiments.py --runs 3</code> repeats it on your machine.</span></p>
+    <div class="verdict">
+      <p class="count" aria-hidden="true" hidden><b id="count">0</b> <span data-l="ar" lang="ar">بالثواني</span><span data-l="en" lang="en" id="unit">seconds</span></p>
+      <p role="status"><b id="verdict"></b> <span id="reason"></span></p>
     </div>
   </section>
-
-  <section class="wrap part" id="screens">
-    <h2><span data-l="ar" lang="ar">شاشات المختبر</span><span data-l="en" lang="en">The screens of the lab</span></h2>
-    <div class="shots">
-      <figure class="wide"><a href="console.html"><img src="screenshots/console-dashboard.png" width="2160" height="1350" loading="lazy" alt="The 0xPlant console with the state of the plant, open alerts and pending changes"></a>
-        <figcaption><span data-l="ar" lang="ar">لوحة المراقبة فيها حال المحطة والتنبيهات والتغييرات التي تنتظر الاعتماد.</span><span data-l="en" lang="en">The console shows the state of the plant, the alerts and the changes that wait for approval.</span></figcaption></figure>
-      <figure><a href="hmi.html"><img src="screenshots/hmi.png" width="2160" height="1350" loading="lazy" alt="The operator screen with pumps, tanks and gauges of the three controllers"></a>
-        <figcaption><span data-l="ar" lang="ar">شاشة المشغل فيها المضخات والخزانات والإنذارات وأوامر التشغيل.</span><span data-l="en" lang="en">The operator screen holds the pumps, the tanks, the alarms and the controls.</span></figcaption></figure>
-      <figure><a href="console.html"><img src="screenshots/console-fault.png" width="2160" height="1350" loading="lazy" alt="The process page of the console after the chlorine pump stopped: chlorine at 0.13 mg/L, marked low"></a>
-        <figcaption><span data-l="ar" lang="ar">توقفت مضخة الكلور فنزل تركيزه إلى 0.13 ملغم/لتر، وظهرت القيمة بالأحمر في لوحة المراقبة.</span><span data-l="en" lang="en">The chlorine pump stopped, the chlorine fell to 0.13 mg/L, and the console shows the value in red.</span></figcaption></figure>
-    </div>
-    <p class="text"><span data-l="ar" lang="ar">الشاشات بالإنجليزية، وما فيها من أصول وأحداث عينات من تشغيل المختبر.</span><span data-l="en" lang="en">The assets and events in them are samples from a run of the lab.</span></p>
-  </section>
-
-  <section class="tint" id="tries">
-    <div class="wrap part">
-      <h2><span data-l="ar" lang="ar">ست تجارب تجريها في المختبر</span><span data-l="en" lang="en">Six things to try in the lab</span></h2>
-        <table class="tries">
-          <thead><tr><th scope="col"><span data-l="ar" lang="ar">ما تفعله</span><span data-l="en" lang="en">What you do</span></th><th scope="col"><span data-l="ar" lang="ar">ما تراه</span><span data-l="en" lang="en">What you should see</span></th></tr></thead>
-          <tbody>
-          <tr><th scope="row"><span data-l="ar" lang="ar">اخفض الحد الأعلى للكلور من محطة المهندس</span><span data-l="en" lang="en">Lower the chlorine limit from the engineering station</span></th><td><span data-l="ar" lang="ar">يظهر التنبيه <span class="nb">OXP-006</span> وسجل تغيير ينتظر الاعتماد، وحين تعتمده تصبح القيمة الجديدة هي المرجع</span><span data-l="en" lang="en">OXP-006 and a change record that waits for approval. Once you approve it, the new value becomes the reference</span></td></tr>
-          <tr><th scope="row"><span data-l="ar" lang="ar">اكتب في السجل 200 من عنوان شاشة المشغل</span><span data-l="en" lang="en">Write to holding register 200 from the address of the operator screen</span></th><td><span data-l="ar" lang="ar">ترد القناة بعبارة Illegal Data Address ولا يصل الطلب إلى وحدة التحكم</span><span data-l="en" lang="en">The conduit answers Illegal Data Address and the request never reaches the controller</span></td></tr>
-          <tr><th scope="row"><span data-l="ar" lang="ar">اتصل من عنوان ليس في السياسة، مثل 127.0.3.77</span><span data-l="en" lang="en">Connect from an address that is not in the policy, such as 127.0.3.77</span></th><td><span data-l="ar" lang="ar">ترفض القناة كل طلب، ويظهر <span class="nb">OXP-003</span> مرة واحدة لهذا العنوان</span><span data-l="en" lang="en">Every request is refused, and <span class="nb">OXP-003</span> appears once for that address</span></td></tr>
-          <tr><th scope="row"><span data-l="ar" lang="ar">أنزل القيمة المضبوطة للكلور حتى يقل عن 0.3 ملغم/لتر</span><span data-l="en" lang="en">Lower the chlorine setpoint until the water holds less than 0.3 mg/L</span></th><td><span data-l="ar" lang="ar">يظهر <span class="nb">OXP-005</span> بعد ثلاث قراءات متتالية، ثم يغلق من نفسه حين يعود الكلور إلى حده</span><span data-l="en" lang="en">OXP-005 after three readings in a row. It closes by itself when the chlorine recovers</span></td></tr>
-          <tr><th scope="row"><span data-l="ar" lang="ar">أوقف حاوية إحدى وحدات التحكم</span><span data-l="en" lang="en">Stop the container of one controller</span></th><td><span data-l="ar" lang="ar">يظهر <span class="nb">OXP-016</span> من القناة <span class="nb">وOXP-007</span> من لوحة المراقبة، ثم يغلق التنبيهان حين تعود</span><span data-l="en" lang="en">OXP-016 from the conduit and <span class="nb">OXP-007</span> from the console. Both close when it returns</span></td></tr>
-          <tr><th scope="row"><span data-l="ar" lang="ar">أدخل كلمة مرور خاطئة خمس مرات في لوحة المراقبة</span><span data-l="en" lang="en">Enter a wrong password five times in the console</span></th><td><span data-l="ar" lang="ar">يقفل الحساب ويظهر <span class="nb">OXP-014</span> في السجل</span><span data-l="en" lang="en">The account is locked and <span class="nb">OXP-014</span> is recorded</span></td></tr>
-          </tbody>
-        </table>
-    </div>
-  </section>
-
-  <section class="wrap part" id="run">
-    <h2><span data-l="ar" lang="ar">شغله على جهازك</span><span data-l="en" lang="en">Run it on your machine</span></h2>
-    <div class="two">
-      <div>
-        <h3><span data-l="ar" lang="ar">مع Docker</span><span data-l="en" lang="en">With Docker</span></h3>
-        <pre dir="ltr"><code>git clone https://github.com/SiteQ8/0xPlant.git
-cd 0xPlant
-export OXPLANT_SENSOR_TOKEN=$(openssl rand -hex 24)
-docker compose up --build</code></pre>
-        <p><span data-l="ar" lang="ar">الشبكات مفصولة كما في نموذج بيردو، فلا يصل إلى وحدات التحكم إلا حاويات القنوات.</span><span data-l="en" lang="en">The networks are split as in the Purdue model, and only the conduit containers can reach the controllers.</span></p>
-      </div>
-      <div>
-        <h3><span data-l="ar" lang="ar">بلا Docker</span><span data-l="en" lang="en">Without Docker</span></h3>
-        <pre dir="ltr"><code>git clone https://github.com/SiteQ8/0xPlant.git
-cd 0xPlant
-pip install -r requirements.txt
-python scripts/run_local.py</code></pre>
-        <p><span data-l="ar" lang="ar">يعمل كل شيء على العناوين المحلية من جهازك، ويلزمه Python 3.10 أو أحدث.</span><span data-l="en" lang="en">Everything runs on the loopback addresses of your machine. It needs Python 3.10 or later.</span></p>
-      </div>
-    </div>
-    <p class="text"><span data-l="ar" lang="ar">لوحة المراقبة على المنفذ 8000 وشاشة المشغل على المنفذ 8080، وحساب الدخول الأول admin وكلمة مروره Plant@2025، فبدلها قبل أن يصل أحد غيرك إلى المختبر.</span><span data-l="en" lang="en">The console is on port 8000 and the operator screen on port 8080. The first account is admin with the password Plant@2025. Change it before anyone else can reach the lab.</span></p>
-  </section>
-
-  <section class="tint" id="limits">
-    <div class="wrap part beside">
-      <h2><span data-l="ar" lang="ar">حدوده</span><span data-l="en" lang="en">Its limits</span></h2>
-      <ul class="limits">
-        <li><span data-l="ar" lang="ar">المحطة محاكاة، فلا تبن على سلوكها قرارا في محطة حقيقية.</span><span data-l="en" lang="en">The plant is a simulation. Do not base a decision in a real plant on how it behaves.</span></li>
-        <li><span data-l="ar" lang="ar">العطل في قسم متوقف لا يغير أي قيمة، فلا تراه الأداة حتى يجري الماء من جديد.</span><span data-l="en" lang="en">A fault in a section that stands still changes no value, so the tool does not see it until the water flows again.</span></li>
-        <li><span data-l="ar" lang="ar">القنوات تفهم Modbus/TCP وحده، أما بقية البروتوكولات الصناعية فيعرفها الجرد من منافذها ولا يفحص محتواها.</span><span data-l="en" lang="en">The conduits understand Modbus/TCP only. Other industrial protocols are recognised by their ports in the inventory, and what they carry is not inspected.</span></li>
-        <li><span data-l="ar" lang="ar">هو للتعلم والبحث، فلا تضعه أمام وحدات تحكم حقيقية، ولا تفحص به شبكة لم يؤذن لك بفحصها.</span><span data-l="en" lang="en">It is meant for learning and research. Do not put it in front of real controllers, and do not scan a network you have no permission to test.</span></li>
-      </ul>
-    </div>
+  <section class="more">
+    <p><span data-l="ar" lang="ar">هذه محاكاة في صفحة واحدة، وساعتها أسرع من ساعتك ستين مرة، أما المختبر كله فيعمل على جهازك ومعه القنوات التي ترفض كل طلب غريب، ولك أن تدخل شاشتيه من هنا على عينة من تشغيله.</span><span data-l="en" lang="en">This is a simulation on a single page, and its clock runs sixty times faster than yours. The whole lab runs on your machine, with the conduits that refuse a stranger. You can walk through its two screens here, with samples from a run.</span></p>
+    <p class="doors"><a href="console.html"><span data-l="ar" lang="ar">لوحة المراقبة</span><span data-l="en" lang="en">The console</span></a> <a href="hmi.html"><span data-l="ar" lang="ar">شاشة المشغل</span><span data-l="en" lang="en">The operator’s screen</span></a> <a href="about/#run"><span data-l="ar" lang="ar">شغلها على جهازك</span><span data-l="en" lang="en">Run it on your machine</span></a> <a class="sq-l" href="about/"><span data-l="ar" lang="ar">كيف يعمل</span><span data-l="en" lang="en">How it works</span></a></p>
   </section>
 </main>
 
-<footer class="end">
-  <div class="wrap">
-    <p><span data-l="ar" lang="ar">من أدوات علي العنزي، وشيفرته على GitHub برخصة MIT.</span><span data-l="en" lang="en">One of the tools of Ali AlEnezi. The code is on GitHub under the MIT licence.</span></p>
-    <p class="links"><a class="end-link sq-l" href="about/"><span data-l="ar" lang="ar">عن الأداة</span><span data-l="en" lang="en">About</span></a> <button type="button" class="end-link sq-l" data-tour><span data-l="ar" lang="ar">جولة</span><span data-l="en" lang="en">Tour</span></button> <a href="https://github.com/SiteQ8/0xPlant"><span data-l="ar" lang="ar">الشيفرة</span><span data-l="en" lang="en">The code</span></a> <a href="https://github.com/SiteQ8/0xPlant/tree/main/docs/research"><span data-l="ar" lang="ar">وثائق البحث</span><span data-l="en" lang="en">Research notes</span></a></p>
-  </div>
+<footer>
+  <p><span data-l="ar" lang="ar">0xPlant من عمل <a href="https://3li.info">علي العنزي</a>، وهو مهندس وقيادي في أمن المعلومات في الكويت، والشيفرة برخصة MIT.</span><span data-l="en" lang="en">0xPlant is the work of <a href="https://3li.info">Ali AlEnezi</a>, a senior security architect in Kuwait. The code is under the MIT licence.</span></p>
+  <p class="ways"><a href="https://github.com/SiteQ8/0xPlant"><span data-l="ar" lang="ar">الشيفرة على GitHub</span><span data-l="en" lang="en">Code on GitHub</span></a> <a href="https://github.com/SiteQ8/0xPlant/tree/main/docs/research"><span data-l="ar" lang="ar">وثائق البحث</span><span data-l="en" lang="en">Research notes</span></a> <a href="https://github.3li.info/" data-ar="https://github.3li.info/ar/"><span data-l="ar" lang="ar">بقية أدواتي</span><span data-l="en" lang="en">My other tools</span></a></p>
 </footer>
 <script src="plantsim.js"></script>
 <script src="app-live.js"></script>
@@ -279,11 +109,8 @@ python scripts/run_local.py</code></pre>
     <p class="sq-n"></p>
     <div aria-live="polite">
       <div class="sq-step" data-at=".stage" hidden><h2><span data-l="ar" lang="ar" dir="rtl">المحطة</span><span data-l="en" lang="en" dir="ltr">The plant</span></h2><p><span data-l="ar" lang="ar" dir="rtl">هذا أول أقسام المحطة الثلاثة، وتحته مستوى الخزان الآن وحدوده الآمنة.</span><span data-l="en" lang="en" dir="ltr">This is the first of the plant’s three sections. Below it are the level of the tank now and its safe range.</span></p></div>
-      <div class="sq-step" data-at="#faults .choices" hidden><h2><span data-l="ar" lang="ar" dir="rtl">أحدث عطلا</span><span data-l="en" lang="en" dir="ltr">Break something</span></h2><p><span data-l="ar" lang="ar" dir="rtl">اضغط زرا فيظهر تحته اسم القاعدة التي كشفت العطل وعدد الثواني التي احتاجت إليها.</span><span data-l="en" lang="en" dir="ltr">Press a button, and below it you see which rule caught the fault and after how many seconds.</span></p></div>
-      <div class="sq-step" data-at="#policy .file" hidden><h2><span data-l="ar" lang="ar" dir="rtl">السياسة</span><span data-l="en" lang="en" dir="ltr">The policy</span></h2><p><span data-l="ar" lang="ar" dir="rtl">هذه سياسة إحدى القنوات، وفي الجدول الذي يليها جوابها لكل من يطلب شيئا من وحدة التحكم.</span><span data-l="en" lang="en" dir="ltr">This is the policy of one conduit. The table after it shows how it answers each source.</span></p></div>
-      <div class="sq-step" data-at=".times tbody tr:last-child" hidden><h2><span data-l="ar" lang="ar" dir="rtl">كم يستغرق الكشف</span><span data-l="en" lang="en" dir="ltr">How long it takes</span></h2><p><span data-l="ar" lang="ar" dir="rtl">هذه أبطأ حالة من ثلاث عشرة، لأن الجرد يمسح الشبكة مرة كل دقيقة.</span><span data-l="en" lang="en" dir="ltr">This is the slowest of thirteen cases, because the inventory scans the network once a minute.</span></p></div>
-      <div class="sq-step" data-at=".tries tbody tr" hidden><h2><span data-l="ar" lang="ar" dir="rtl">ابدأ بهذه التجربة</span><span data-l="en" lang="en" dir="ltr">Start with this exercise</span></h2><p><span data-l="ar" lang="ar" dir="rtl">اخفض الحد الأعلى للكلور من محطة المهندس، ثم اعتمد التغيير في لوحة المراقبة.</span><span data-l="en" lang="en" dir="ltr">Lower the chlorine limit from the engineering station, then approve the change in the console.</span></p></div>
-      <div class="sq-step" data-at="#run .two &gt; div" hidden><h2><span data-l="ar" lang="ar" dir="rtl">شغله على جهازك</span><span data-l="en" lang="en" dir="ltr">Run it yourself</span></h2><p><span data-l="ar" lang="ar" dir="rtl">بهذه الأوامر تعمل المحطة كلها على جهازك بقنواتها ولوحة مراقبتها.</span><span data-l="en" lang="en" dir="ltr">These commands start the whole plant on your machine, with its conduits and its console.</span></p></div>
+      <div class="sq-step" data-at="#faults .choices" hidden><h2><span data-l="ar" lang="ar" dir="rtl">أحدث عطلا</span><span data-l="en" lang="en" dir="ltr">Break something</span></h2><p><span data-l="ar" lang="ar" dir="rtl">اضغط زرا فيبدأ العد تحته، ثم يظهر رقم القاعدة التي كشفت العطل.</span><span data-l="en" lang="en" dir="ltr">Press a button and the count starts below it. Then you see the number of the rule that caught the fault.</span></p></div>
+      <div class="sq-step" data-at=".doors" hidden><h2><span data-l="ar" lang="ar" dir="rtl">المختبر من الداخل</span><span data-l="en" lang="en" dir="ltr">Inside the lab</span></h2><p><span data-l="ar" lang="ar" dir="rtl">هنا لوحة المراقبة وشاشة المشغل على عينة من تشغيل المختبر، ومعهما ما تحتاج إليه لتشغله على جهازك.</span><span data-l="en" lang="en" dir="ltr">Here are the console and the operator’s screen with samples from a run, and what you need to run the lab yourself.</span></p></div>
     </div>
     <div class="sq-go">
       <button type="button" class="sq-btn" data-next><span class="more"><span data-l="ar" lang="ar" dir="rtl">التالي</span><span data-l="en" lang="en" dir="ltr">Next</span></span><span class="last"><span data-l="ar" lang="ar" dir="rtl">إنهاء</span><span data-l="en" lang="en" dir="ltr">Done</span></span></button>

@@ -1,26 +1,19 @@
-<!-- logo -->
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/about/logo-dark.svg">
-    <img src="docs/about/logo.svg" height="84" alt="0xPlant">
-  </picture>
-</p>
-<!-- /logo -->
+# <img src="docs/about/mark.svg" width="36" height="36" alt="" align="center"> 0xPlant
 
-# 0xPlant
+<!-- film -->
+![Nine seconds of the 0xPlant lab: a command freezes the reading of a tank, the operator’s screen stays as it was, then an alert appears in the console](docs/about/flow.gif)
 
-**[0xplant.3li.info](https://0xplant.3li.info/)**
+A whole water works on your laptop with the tool that guards it, to try an attack and time how long it stays unnoticed.
+
+**[Open it](https://0xplant.3li.info/)** | [How it works](https://0xplant.3li.info/about/en/) | [بالعربية](#بالعربية)
+<!-- /film -->
 
 0xPlant is a lab for practising the security of industrial systems. It has two halves that run against each other.
 
 - **The plant**, 0xPlant Water Works, is a water treatment works with three soft PLCs, a model of its physics, safety interlocks, an operator screen and an engineering tool. The plant is simulated. The Modbus/TCP it speaks is real, so any Modbus client can talk to it.
 - **The security tool** guards it. Conduits in the sense of IEC 62443 inspect every Modbus request on its way to a PLC, a read-only monitor watches the process values and the settings, and a console holds the assets, alerts, change records and audit log.
 
-![The console: the state of the plant, open alerts and what the conduits blocked](docs/screenshots/console-dashboard.png)
-
-On [the site](https://0xplant.3li.info/) you can break the plant in your browser and see which rule catches it. The [console](https://0xplant.3li.info/console.html) and the [operator screen](https://0xplant.3li.info/hmi.html) are there to walk through as well.
-
-The assets, events and alerts on the site and in the pictures are samples captured from a lab run, and the process values come from the simulated plant running in your browser. Every brand, domain and organisation in them is made up.
+The [console](https://0xplant.3li.info/console.html) and the [operator screen](https://0xplant.3li.info/hmi.html) can be walked through on the site. Their assets, events and alerts, like those in the pictures below, are samples captured from a lab run, and the process values come from the simulated plant running in your browser. Every brand, domain and organisation in them is made up.
 
 ```
  Level 3  ─────────────────────────────────────────────────────────────────────
@@ -266,41 +259,31 @@ Some tests need Node (the browser plant) or `pymodbus` (interoperability), and a
 - It is meant for learning and research. Do not put it in front of real controllers, and scan a network only with the permission of its owner.
 
 <!-- about -->
-## The author and the book
+## In my textbook
 
-<a href="https://cyberingulf.3li.info/"><img src="docs/about/books-en.webp" width="360" align="right" alt="The two books standing side by side, the English textbook in front and the Arabic reference behind it"></a>
+<a href="https://cyberingulf.3li.info/"><img src="docs/about/books-en.webp" width="280" align="right" alt="The two books standing side by side, the English textbook in front and the Arabic reference behind it"></a>
 
-0xPlant is by [Ali AlEnezi](https://3li.info), a senior security architect in Kuwait who leads security architecture at one of the largest financial institutions in the country and chairs cybersecurity risk committees in the financial sector in Kuwait and the Arabian Gulf.
+In the chapter on operational technology of my textbook, [Cybersecurity in the Gulf](https://cyberingulf.3li.info/), readers change the chlorine dose of this plant and see when it is caught. Whenever a rule changes I measure the times again before a figure goes into the book.
 
-Its information is used to update his textbook, [Cybersecurity in the Gulf](https://cyberingulf.3li.info/). Detection times are measured in the lab again whenever a rule changes, so a figure that goes into the book always carries its date. It adds:
-
-- The changed chemical dose from the case study, carried out on a running plant so the reader sees when it is caught (chapter 14, Critical Infrastructure and Operational Technology)
-- A written policy for the conduit in front of each controller: who may read, who may write and to which registers (chapter 14, Critical Infrastructure and Operational Technology)
-- Measured detection times for thirteen cases, from a fraction of a second for a refused request to 35 seconds for an unknown device on the control network (chapter 19, Security Operations, Threat Intelligence and Incident Response)
-
-The [About page](https://0xplant.3li.info/about/en/) shows where each of these lands in the book.
+0xPlant is the work of [Ali AlEnezi](https://3li.info), a senior security architect in Kuwait. [My other tools](https://github.3li.info/)
 
 <br clear="both">
 
 <div dir="rtl">
 
-## عن الأداة والكتاب
+## بالعربية
 
-<a href="https://gulfcyber.3li.info/"><img src="docs/about/books-ar.webp" width="360" align="left" alt="الكتابان واقفان جنبا إلى جنب، المرجع العربي في الأمام والكتاب الإنجليزي خلفه"></a>
+<!-- film-ar -->
+محطة مياه كاملة على جهازك ومعها الأداة التي تحرسها، تجرب عليها هجوما وتقيس متى ينكشف.
 
-محطة مياه افتراضية بوحدات تحكمها وشاشة مشغلها، تحرسها أداة تفصل شبكتها وتراقب قيمها، ويتدرب عليها من يحمي الأنظمة الصناعية.
+**[افتحها](https://0xplant.3li.info/)** | [شرحها](https://0xplant.3li.info/about/)
+<!-- /film-ar -->
 
-الأداة من إعداد [علي العنزي](https://3li.info)، وهو مهندس وقيادي في أمن المعلومات يقود هندسة الأمن في إحدى كبرى المؤسسات المالية في الكويت، ويرأس لجانا لمخاطر الأمن السيبراني في القطاع المالي في الكويت والخليج العربي.
+<a href="https://gulfcyber.3li.info/"><img src="docs/about/books-ar.webp" width="280" align="left" alt="الكتابان واقفان جنبا إلى جنب، المرجع العربي في الأمام والكتاب الإنجليزي خلفه"></a>
 
-تستخدم معلومات الأداة في تحديث كتابه [«المرجع الخليجي الشامل في الأمن السيبراني»](https://gulfcyber.3li.info/).
+في فصل الأنظمة الصناعية من كتابي [«المرجع الخليجي الشامل في الأمن السيبراني»](https://gulfcyber.3li.info/) يغير القارئ جرعة الكلور في هذه المحطة ويرى متى تنكشف، وكلما تغيرت قاعدة في الحارس قست أزمنة الكشف من جديد قبل أن أنقلها إلى الكتاب.
 
-تقاس أزمنة الكشف في المختبر من جديد كلما تغيرت قاعدة من قواعده، فلا يدخل الكتاب منها إلا رقم مؤرخ.
-
-- تمرين تغيير جرعة المادة الكيميائية، يجريه القارئ على محطة تعمل أمامه فيرى متى تكشفه الأداة (الفصل 12، أمن الأنظمة الصناعية وإنترنت الأشياء)
-- سياسة مكتوبة للقناة التي تسبق كل وحدة تحكم، تحدد من يقرأ ومن يكتب وفي أي سجلات (الفصل 12، أمن الأنظمة الصناعية وإنترنت الأشياء)
-- أزمنة كشف مقيسة لثلاث عشرة حالة، من جزء من الثانية لطلب مرفوض إلى 35 ثانية لجهاز مجهول في شبكة التحكم (الفصل 14، مراقبة الأمن والعمليات الأمنية)
-
-في [صفحة عن الأداة](https://0xplant.3li.info/about/) موضع كل إضافة من فصول الكتاب.
+&rlm;0xPlant من عمل [علي العنزي](https://3li.info)، وهو مهندس وقيادي في أمن المعلومات في الكويت، و[هذه بقية أدواتي](https://github.3li.info/ar/).
 
 <br clear="both">
 

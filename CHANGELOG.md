@@ -2,14 +2,15 @@
 
 ## Unreleased
 
-- A front page with the plant running on it: stop a pump or falsify a reading, and see which rule catches it and after how many seconds. The console demo moved from the root of the site to `/console.html`.
-- A new look for the console and the operator screen. The console no longer asks Google for its fonts, and its Content Security Policy no longer allows it.
+- The front page of the site is the plant itself: stop a pump or falsify a reading, and see which rule catches it and after how many seconds. The console demo moved from the root of the site to `/console.html`.
+- A new look for the console and the operator screen, in graphite and blue, with orange and red kept for what is wrong. The console no longer asks Google for its fonts, and its Content Security Policy no longer allows it.
 - On the operator screen the three sections stand side by side again, the gauges draw the right arc above half scale, and the charts are drawn at the size of the screen.
 - In the console an event says why it was refused under its title, the table of functions by source has the whole width, and on a phone each row of a table is a block with its own labels, so nothing is cut.
 - Experiments: every scenario starts from a healthy plant, and the two process faults wait until water flows. The two blackout scenarios used to overlap, which made OXP-007 look faster than it is, and with `--runs` above 1 the scenarios for OXP-009, OXP-017 and OXP-019 repeated something the lab already knew. A new campaign with three runs of each scenario is in `research/results`.
 - The references of the detection rules follow ATT&CK for ICS version 20, NIST SP 800-82 Rev. 3 and IEC 62443-2-1:2024, and the ones that named the wrong clause are corrected.
 - The gas sensor of the chlorine room reads about 0.02 ppm when nothing leaks. It used to read 0.2, too much for a room with no leak.
-- An About page, a note on the first visit and a tour of the site, in Arabic and English.
+- A page about the lab with a film of it at work, a chart of a tank whose reading is frozen and the measured detection times on one axis, and a note on the first visit and a short tour of the site, in Arabic and English.
+- The plant overview in the console no longer calls a section normal while its physics rule is broken. It says "Physics disagree".
 
 ## 2.2.0, control system, console widgets and a live browser demo
 

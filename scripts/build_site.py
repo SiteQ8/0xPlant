@@ -120,13 +120,12 @@ def tag_defs() -> dict:
 
 DEMO_NOTE = ('    <p class="demo-note"><strong>Demo data.</strong> The assets, events and alerts are samples captured from a lab run, and the '
              'process values come from a simulated plant running in your browser. Every brand, domain and organisation is made up.</p>\n')
-FONTS = '<link rel="stylesheet" href="fonts.css">\n</head>'
 
 
 def write_page(source: str, name: str, changes: list) -> None:
     """Copies a page of the product into docs/ with the changes the demo needs; each one must be found exactly once."""
     html = open(os.path.join(ROOT, source), encoding="utf-8").read()
-    for old, new in [("</head>", FONTS)] + changes:
+    for old, new in changes:
         if html.count(old) != 1:
             raise SystemExit(f"{source}: expected once: {old!r}")
         html = html.replace(old, new)

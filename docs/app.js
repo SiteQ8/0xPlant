@@ -144,7 +144,7 @@
     if (!c) return; const [g, w, h] = ctx2d(c); if (values.length < 2) return;
     const max = Math.max(...values, 1), min = Math.min(...values, 0); const x = (i) => i / (values.length - 1) * (w - 2) + 1, y = (v) => h - 2 - (v - min) / (max - min || 1) * (h - 6);
     g.beginPath(); values.forEach((v, i) => i ? g.lineTo(x(i), y(v)) : g.moveTo(x(i), y(v)));
-    if (fill) { g.save(); g.lineTo(x(values.length - 1), h); g.lineTo(x(0), h); g.closePath(); g.fillStyle = color; g.globalAlpha = .12; g.fill(); g.restore(); g.beginPath(); values.forEach((v, i) => i ? g.lineTo(x(i), y(v)) : g.moveTo(x(i), y(v))); }
+    if (fill) { g.save(); g.lineTo(x(values.length - 1), h); g.lineTo(x(0), h); g.closePath(); g.fillStyle = css('--text3'); g.globalAlpha = .13; g.fill(); g.restore(); g.beginPath(); values.forEach((v, i) => i ? g.lineTo(x(i), y(v)) : g.moveTo(x(i), y(v))); }
     g.strokeStyle = color; g.lineWidth = 1.8; g.lineJoin = 'round'; g.stroke(); g.fillStyle = color; g.beginPath(); g.arc(x(values.length - 1), y(values[values.length - 1]), 2.5, 0, Math.PI * 2); g.fill();
   }
   function donut(c, segs) {
@@ -241,9 +241,9 @@
     lanes.forEach((l, i) => { g.strokeStyle = css('--border'); g.beginPath(); g.moveTo(pad.l, y(i)); g.lineTo(w - pad.r, y(i)); g.stroke(); g.fillStyle = css('--text3'); g.textAlign = 'right'; g.fillText(l, pad.l - 8, y(i)); });
     g.textAlign = 'center'; g.textBaseline = 'alphabetic'; for (let k = 0; k <= 4; k++) { const t = t0 + (now - t0) * k / 4; g.fillStyle = css('--text3'); g.fillText(k === 4 ? 'now' : `-${Math.round(minutes * (4 - k) / 4)} min`, x(t), h - 4); }
     alerts.forEach((a) => { if (a.last_ts < t0 && a.first_ts < t0) return; const i = lanes.indexOf(a.severity); if (i < 0) return; const col = sevColor(a.severity);
-      if (a.count > 1 || a.status === 'resolved') { g.strokeStyle = col; g.globalAlpha = .35; g.lineWidth = 6; g.beginPath(); g.moveTo(x(Math.max(t0, a.first_ts)), y(i)); g.lineTo(x(a.status === 'resolved' && a.resolved_ts ? a.resolved_ts : a.last_ts), y(i)); g.stroke(); g.globalAlpha = 1; }
+      if (a.count > 1 || a.status === 'resolved') { g.strokeStyle = css('--border'); g.lineWidth = 6; g.beginPath(); g.moveTo(x(Math.max(t0, a.first_ts)), y(i)); g.lineTo(x(a.status === 'resolved' && a.resolved_ts ? a.resolved_ts : a.last_ts), y(i)); g.stroke(); g.globalAlpha = 1; }
       g.fillStyle = a.status === 'resolved' ? css('--text3') : col; g.beginPath(); g.arc(x(a.last_ts), y(i), a.status === 'active' ? 5 : 3.5, 0, Math.PI * 2); g.fill();
-      if (a.status === 'active') { g.strokeStyle = col; g.lineWidth = 1.5; g.globalAlpha = .4; g.beginPath(); g.arc(x(a.last_ts), y(i), 9, 0, Math.PI * 2); g.stroke(); g.globalAlpha = 1; } });
+      if (a.status === 'active') { g.strokeStyle = col; g.lineWidth = 1; g.beginPath(); g.arc(x(a.last_ts), y(i), 9, 0, Math.PI * 2); g.stroke(); } });
   }
   function fcHeatmap(flows) {
     const rows = {}; flows.forEach((f) => { const k = f.source_asset || f.source_ip; const r = rows[k] = rows[k] || { name: k, ip: f.source_ip, requests: 0, denied: 0, fn: {} }; r.requests += f.requests; r.denied += f.denied; Object.entries(f.functions || {}).forEach(([fn, n]) => { r.fn[fn] = (r.fn[fn] || 0) + n; }); });
